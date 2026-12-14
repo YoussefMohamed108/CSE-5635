@@ -17,4 +17,4 @@ npm run dev
 
 ## Deploy on Vercel
 Live at **https://cv237239.vercel.app/**. Import the GitHub repo in Vercel, set **Root Directory = `web`**, and add the env vars
-`CV_BACKEND_URL` (your tunnel URL) and `CV_API_KEY`. Every push to `main` redeploys.
+`CV_BACKEND_URL` (`https://api.pc-ex.store`, the Cloudflare tunnel to the PC; see [docs/BACKEND.md](../docs/BACKEND.md)) and `CV_API_KEY`. Every push to `main` redeploys.

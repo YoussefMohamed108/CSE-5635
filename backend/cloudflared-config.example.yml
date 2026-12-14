@@ -1,0 +1,11 @@
+# Copy to %USERPROFILE%\.cloudflared\config.yml and replace <TUNNEL-ID> with the id that
+# `cloudflared tunnel create cv-backend` printed (it also named the .json file after it).
+tunnel: cv-backend
+credentials-file: C:\Users\<YOU>\.cloudflared\<TUNNEL-ID>.json
+
+ingress:
+  # Public hostname -> the FastAPI backend on this PC.
+  - hostname: api.pc-ex.store
+    service: http://127.0.0.1:8000
+  # Anything else gets a 404 instead of reaching the PC.
+  - service: http_status:404
