@@ -4,7 +4,7 @@
 
 Every project in the 18-project catalog is built with the course **baseline** plus **two creative variations**.
 All of them sit behind one Next.js site on Vercel with a project switcher and a variation picker. The Python
-backend runs on my PC behind an ngrok tunnel; when it is off, pages show saved outputs.
+backend runs on my PC behind a Cloudflare tunnel at `api.pc-ex.store`; when it is off, pages show saved outputs.
 
 ## 1. Projects and variations
 
@@ -15,7 +15,7 @@ The first variant of every project is the catalog baseline; the other two are mi
 
 ```
 Browser ──► Vercel: Next.js (web/) ──► /api/cv/<slug>/process proxy (adds X-CV-Key)
-                                            │  ngrok tunnel (fixed free dev domain)
+                                            │  Cloudflare tunnel: https://api.pc-ex.store
                                             ▼
                                   PC: FastAPI (backend/main.py)
                                             ▼
@@ -62,11 +62,12 @@ Conventions:
 
 ## 5. Backend on the PC
 
-1. `py -3.12 -m venv .venv`, activate, `pip install -r requirements.txt` (plus `onnxruntime` for Tier 3).
-2. Copy `.env.example` to `.env` and set a long random `CV_API_KEY`.
-3. ngrok: `ngrok config add-authtoken <token>`; the free plan's dev domain stays the same across restarts.
-4. `.\backend\run_windows.ps1 -Domain <your-domain>.ngrok-free.app`
-5. In Vercel set `CV_BACKEND_URL=https://<your-domain>.ngrok-free.app` and the same `CV_API_KEY`.
+Full steps in [`docs/BACKEND.md`](BACKEND.md). In short:
+
+1. `py -3.12 -m venv .venv`, activate, `pip install -r requirements.txt`; copy `.env.example` to `.env` and set `CV_API_KEY`.
+2. Once: move pc-ex.store's DNS to Cloudflare (free), then `cloudflared tunnel login`, `create cv-backend`, `route dns cv-backend api.pc-ex.store`.
+3. In Vercel set `CV_BACKEND_URL=https://api.pc-ex.store` and the same `CV_API_KEY`, then redeploy.
+4. Each session: `.\backend\run_windows.ps1` (or `-Ngrok <domain>` as a fallback).
 
 ## 6. How this meets the portfolio guide
 

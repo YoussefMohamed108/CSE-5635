@@ -54,7 +54,7 @@ automatically. Until then they report "model not trained yet" and the classical 
 ```
 cvkit/        shared utils: image I/O, the CVResult type, the FastAPI router factory
 projects/     one folder per catalog project (core.py · main.py · api.py · tests/ · samples/ · notebooks/)
-backend/      FastAPI app that serves every project (runs on my PC behind a tunnel)
+backend/      FastAPI app that serves every project (runs on my PC behind a Cloudflare tunnel)
 web/          Next.js site on Vercel: home grid, project switcher, upload-and-run demo with a variation picker
 docs/         PLAN.md (architecture, schedule) and projects.json (project metadata)
 ```
@@ -76,6 +76,9 @@ Run the website locally against the backend:
 uvicorn backend.main:app --port 8000          # terminal 1, repository root
 cd web && cp .env.example .env.local && npm install && npm run dev   # terminal 2
 ```
+
+The live site reaches the backend on my PC through a Cloudflare tunnel at `https://api.pc-ex.store`
+(`.\backend\run_windows.ps1`). Setup steps: [docs/BACKEND.md](docs/BACKEND.md).
 
 ## Built with
 Python · OpenCV · NumPy · FastAPI · PyTorch (Tier 3 training) · ONNX Runtime · Next.js on Vercel —

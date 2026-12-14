@@ -5,3 +5,5 @@ opencv-python-headless==5.1.0.95
 fastapi==0.168.0
 uvicorn==0.56.0
 python-multipart==0.0.34
+# Tier 3 models (.onnx) run with onnxruntime; classical baselines work without a model file.
+onnxruntime==1.32.0

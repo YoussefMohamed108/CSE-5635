@@ -3,7 +3,7 @@
 Run it on your PC (from the repository root):
     uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
-then expose it with a tunnel (see docs/PLAN.md, "Backend on your PC") and set the
+then expose it with a tunnel (see docs/BACKEND.md) and set the
 tunnel URL as CV_BACKEND_URL in the Vercel project. The website never calls this
 server from the browser; its own /api/cv/* route forwards requests and adds the
 X-CV-Key header, so the key stays secret.
