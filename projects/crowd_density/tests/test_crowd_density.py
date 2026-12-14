@@ -85,3 +85,8 @@ def test_cnn_variant_reads_onnx_contract(tmp_path):
     img, _ = crowd(SEED)  # 480x640 -> 60x80 output cells
     m = run([img], {"variant": "cnn", "cnn_model": str(path)}).metrics
     assert m["estimated_count"] == round(0.01 * 60 * 80)
+
+
+def test_website_string_params_are_converted():
+    img, _ = crowd(SEED)
+    assert run([img], {"variant": "blobs", "head_px": "13", "px_per_m": "50"}).metrics["estimated_count"] > 100
