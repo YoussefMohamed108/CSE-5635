@@ -34,3 +34,7 @@ datasets/
 Thumbs.db
 .vscode/
 .idea/
+
+# Re-apply after the samples/ exception above
+__pycache__/
+*.py[cod]
