@@ -7,7 +7,7 @@ const project: Project = {
   "folder": "panorama_stitcher",
   "title": "Campus Panorama Stitcher",
   "tier": 1,
-  "status": "planned",
+  "status": "live",
   "what": "Stitches several overlapping photos of a landmark or the MSA campus into one wide panorama.",
   "pipeline": "SIFT detect+match → ratio test → RANSAC homography → inverse warping → feather blending (3+ images)",
   "input": "2–6 overlapping photos (~40% overlap), left to right",
@@ -29,6 +29,12 @@ const project: Project = {
       "label": "Multi-band blend",
       "summary": "Laplacian-pyramid blending instead of feathering"
     }
+  ],
+  "samples": [
+    "/samples/panorama-stitcher/planar.jpg",
+    "/samples/panorama-stitcher/cylindrical.jpg",
+    "/samples/panorama-stitcher/multiband.jpg",
+    "/samples/panorama-stitcher/matches.jpg"
   ]
 };
 

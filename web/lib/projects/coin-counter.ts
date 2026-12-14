@@ -7,7 +7,7 @@ const project: Project = {
   "folder": "coin_counter",
   "title": "Egyptian Coin Counter",
   "tier": 1,
-  "status": "planned",
+  "status": "live",
   "what": "Counts scattered Egyptian coins from one overhead photo, sorts them by denomination and totals their value.",
   "pipeline": "Gaussian blur → HoughCircles → radius binning calibrated on an in-frame reference → total value",
   "input": "one overhead photo of coins on a plain background with a reference object",
@@ -29,6 +29,12 @@ const project: Project = {
       "label": "Colour check",
       "summary": "Adds a hue/saturation test for similar-sized coins"
     }
+  ],
+  "samples": [
+    "/samples/coin-counter/hough.jpg",
+    "/samples/coin-counter/watershed.jpg",
+    "/samples/coin-counter/watershed-regions.jpg",
+    "/samples/coin-counter/colour.jpg"
   ]
 };
 
