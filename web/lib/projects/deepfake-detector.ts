@@ -7,9 +7,9 @@ const project: Project = {
   "folder": "deepfake_detector",
   "title": "Deepfake Face-Frame Detector",
   "tier": 3,
-  "status": "planned",
+  "status": "live",
   "what": "Classifies whether a face in a frame is real or manipulated, and shows where the evidence is.",
-  "pipeline": "face detection + crop → frequency-domain baseline → transfer-learned CNN → occlusion map",
+  "pipeline": "face crop → azimuthal FFT spectrum + logistic regression → transfer-learned CNN (ONNX) → occlusion evidence map",
   "input": "one video frame containing a face",
   "minImages": 1,
   "maxImages": 1,
@@ -29,7 +29,8 @@ const project: Project = {
       "label": "Evidence map",
       "summary": "Occlusion map over the face"
     }
-  ]
+  ],
+  "samples": ["/samples/deepfake-detector/real.jpg", "/samples/deepfake-detector/fake.jpg", "/samples/deepfake-detector/evidence.jpg"]
 };
 
 export default project;
