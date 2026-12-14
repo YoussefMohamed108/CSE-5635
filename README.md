@@ -37,6 +37,9 @@ Tier 3 CNN variants need a model trained with the project's Kaggle notebook (see
 baselines work without one.
 
 ## How the variations are compared
+📊 **[docs/VARIATIONS.md](docs/VARIATIONS.md)** puts every comparison in one place: an overview of which variation
+wins where, the patterns that repeat across projects, and each project's full table and discussion.
+
 Every project exposes the same `run(images, {"variant": ...})` function, so the baseline and its variations
 run on the **same inputs** and report the **same metrics**. Each README's variations table lists what changes,
 the result on my test set, and a short discussion of where each one wins and fails.
