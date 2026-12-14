@@ -1,0 +1,6 @@
+# Training only (run on your PC or a free Kaggle/Colab GPU), not needed by the website.
+-r requirements.txt
+torch==2.15.0
+torchvision==0.29.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
