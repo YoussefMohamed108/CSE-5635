@@ -7,10 +7,10 @@ const project: Project = {
   "folder": "ar_guide",
   "title": "AR Museum & Campus Guide",
   "tier": 2,
-  "status": "planned",
+  "status": "live",
   "what": "Finds a known marker in a photo, estimates the camera pose and anchors an info overlay to it.",
   "pipeline": "camera calibration → marker detection (ArUco / homography) → solvePnP pose → render a 3D-anchored overlay",
-  "input": "one photo containing a printed ArUco marker or known exhibit label",
+  "input": "one photo containing a printed ArUco marker (DICT_4X4_50, 100 mm) or the exhibit label from samples/",
   "minImages": 1,
   "maxImages": 1,
   "variants": [
@@ -29,7 +29,8 @@ const project: Project = {
       "label": "Multi-marker",
       "summary": "Different overlay per marker id"
     }
-  ]
+  ],
+  "samples": ["/samples/ar-guide/aruco.jpg", "/samples/ar-guide/multi.jpg", "/samples/ar-guide/orb.jpg"]
 };
 
 export default project;

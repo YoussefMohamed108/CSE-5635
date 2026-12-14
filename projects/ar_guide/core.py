@@ -233,7 +233,12 @@ def run(images: list[np.ndarray], params: dict[str, Any] | None = None) -> CVRes
 
     metrics: dict[str, Any] = {"variant": v, "targets_found": len(found), "focal_px": round(float(K[0, 0]), 1)}
     if found:
-        metrics["targets"] = found
+        # flat lists (not a list of dicts) so the website's metric table can show them directly
+        metrics["ids"] = [f["id"] for f in found]
+        metrics["distance_mm"] = [f["distance_mm"] for f in found]
+        metrics["reproj_px"] = [f["reproj_px"] for f in found]
+        if "inliers" in found[0]:
+            metrics["inliers"] = found[0]["inliers"]
         metrics["mean_reproj_px"] = round(float(np.mean([f["reproj_px"] for f in found])), 3)
     notes = (f"Found {len(found)} target(s); overlays are anchored with solvePnP." if found
              else "No target found: make sure the marker/label is fully visible, flat and not too small.")

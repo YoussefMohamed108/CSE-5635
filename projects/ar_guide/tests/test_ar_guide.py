@@ -13,22 +13,21 @@ TRUE_K = {"K": K}
 def test_aruco_pose_matches_the_true_camera():
     m = run([scene_single()], {"variant": "aruco", **TRUE_K}).metrics
     assert m["targets_found"] == 1
-    t = m["targets"][0]
-    assert abs(t["distance_mm"] - np.linalg.norm(POSE_SINGLE[1])) < 0.01 * np.linalg.norm(POSE_SINGLE[1])
-    assert t["reproj_px"] < 1.0
+    assert abs(m["distance_mm"][0] - np.linalg.norm(POSE_SINGLE[1])) < 0.01 * np.linalg.norm(POSE_SINGLE[1])
+    assert m["reproj_px"][0] < 1.0
 
 
 def test_fov_guess_without_calibration_is_still_close():
     m = run([scene_single()], {"variant": "aruco"}).metrics  # 60 deg guess, true focal is 1100 px
-    assert abs(m["targets"][0]["distance_mm"] - np.linalg.norm(POSE_SINGLE[1])) < 0.03 * 600
+    assert abs(m["distance_mm"][0] - np.linalg.norm(POSE_SINGLE[1])) < 0.03 * 600
 
 
 def test_baseline_uses_one_marker_multi_uses_all():
     assert run([scene_multi()], {"variant": "aruco"}).metrics["targets_found"] == 1
     m = run([scene_multi()], {"variant": "multi", **TRUE_K}).metrics
-    assert [t["id"] for t in m["targets"]] == sorted(POSES_MULTI)
-    for t in m["targets"]:
-        assert abs(t["distance_mm"] - np.linalg.norm(POSES_MULTI[t["id"]][1])) < 15
+    assert m["ids"] == sorted(POSES_MULTI)
+    for mid, d in zip(m["ids"], m["distance_mm"]):
+        assert abs(d - np.linalg.norm(POSES_MULTI[mid][1])) < 15
     assert set(POSES_MULTI) <= set(EXHIBITS)  # every marker has its own overlay text
 
 
@@ -36,10 +35,9 @@ def test_orb_finds_the_label_without_any_marker():
     assert detect_markers(scene_label()) == []
     m = run([scene_label()], {"variant": "orb", **TRUE_K}).metrics
     assert m["targets_found"] == 1
-    t = m["targets"][0]
-    assert t["inliers"] >= 50
-    assert abs(t["distance_mm"] - np.linalg.norm(POSE_LABEL[1])) < 0.02 * np.linalg.norm(POSE_LABEL[1])
-    assert t["reproj_px"] < 2.0
+    assert m["inliers"] >= 50
+    assert abs(m["distance_mm"][0] - np.linalg.norm(POSE_LABEL[1])) < 0.02 * np.linalg.norm(POSE_LABEL[1])
+    assert m["reproj_px"][0] < 2.0
 
 
 @pytest.mark.parametrize("variant", VARIANTS)

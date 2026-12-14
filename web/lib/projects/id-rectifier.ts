@@ -7,7 +7,7 @@ const project: Project = {
   "folder": "id_rectifier",
   "title": "Pilgrim ID & Luggage-Tag Rectifier",
   "tier": 2,
-  "status": "planned",
+  "status": "live",
   "what": "Rectifies ID cards and luggage tags shot in harsh sun and shadow so their text becomes readable.",
   "pipeline": "homography rectification → white balance → CLAHE local contrast → (optional) OCR",
   "input": "one photo of an ID card or luggage tag in harsh outdoor light",
@@ -29,7 +29,8 @@ const project: Project = {
       "label": "Gray-world + gamma",
       "summary": "Global white balance and gamma only"
     }
-  ]
+  ],
+  "samples": ["/samples/id-rectifier/input.jpg", "/samples/id-rectifier/clahe.jpg", "/samples/id-rectifier/retinex.jpg", "/samples/id-rectifier/grayworld.jpg"]
 };
 
 export default project;

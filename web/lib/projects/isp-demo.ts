@@ -7,10 +7,10 @@ const project: Project = {
   "folder": "isp_demo",
   "title": "Build-Your-Own ISP",
   "tier": 2,
-  "status": "planned",
+  "status": "live",
   "what": "Interactive camera image-signal-processor: watch black level, demosaic, white balance and gamma applied stage by stage.",
-  "pipeline": "black level → demosaic → white balance (gray-world) → gamma → (optional) tone curve; slider picks the stage",
-  "input": "a RAW-like or simulated Bayer image (samples bundled)",
+  "pipeline": "black level → demosaic → white balance (gray-world) → gamma → tone curve; every stage is shown",
+  "input": "any photo (it is turned into a simulated Bayer RAW), or a grey RGGB mosaic",
   "minImages": 1,
   "maxImages": 1,
   "variants": [
@@ -29,7 +29,18 @@ const project: Project = {
       "label": "Night mode",
       "summary": "Adds denoising before gamma"
     }
-  ]
+  ],
+  "options": [
+    {
+      "key": "light",
+      "label": "Light",
+      "choices": [
+        { "value": "day", "label": "Daylight" },
+        { "value": "low", "label": "Low light (8× gain, noisy)" }
+      ]
+    }
+  ],
+  "samples": ["/samples/isp-demo/raw.jpg", "/samples/isp-demo/demosaiced.jpg", "/samples/isp-demo/malvar.jpg", "/samples/isp-demo/night_low.jpg"]
 };
 
 export default project;

@@ -7,11 +7,11 @@ const project: Project = {
   "folder": "hdr_fusion",
   "title": "Desert HDR Fusion",
   "tier": 2,
-  "status": "planned",
+  "status": "live",
   "what": "Merges an exposure bracket so harsh sun and deep shadow keep detail in one image.",
   "pipeline": "align → linearise (undo gamma) → weighted merge → tone-map to 8-bit",
-  "input": "a 3–5 shot exposure bracket of one scene",
-  "minImages": 3,
+  "input": "a 2–5 shot exposure bracket of one scene (or one photo for single-shot pseudo-HDR)",
+  "minImages": 1,
   "maxImages": 5,
   "variants": [
     {
@@ -29,7 +29,8 @@ const project: Project = {
       "label": "Single-shot pseudo-HDR",
       "summary": "Local tone mapping of one exposure"
     }
-  ]
+  ],
+  "samples": ["/samples/hdr-fusion/input.jpg", "/samples/hdr-fusion/debevec.jpg", "/samples/hdr-fusion/mertens.jpg", "/samples/hdr-fusion/single.jpg"]
 };
 
 export default project;
