@@ -1,7 +1,7 @@
 # Arabic Handwritten Character Classifier
 
 > CSE381/CSE5635 Computer Vision portfolio · catalog #14 · Tier 3 · Advanced
-> **Status: working (HOG + SVM baseline, word reader); CNN waiting for Kaggle training** · **[Live demo](https://cv237239.vercel.app/p/arabic-ocr)**
+> **Status: working (AHCD-trained HOG + SVM and CNN, word reader)** · **[Live demo](https://cv237239.vercel.app/p/arabic-ocr)**
 
 Reads handwritten Arabic letters, and whole words written letter by letter, comparing a classical HOG + SVM
 pipeline with a small CNN trained on AHCD.
@@ -9,8 +9,10 @@ pipeline with a small CNN trained on AHCD.
 ![demo](samples/demo.gif)
 
 ## Result
-_TODO after running the Kaggle notebook: copy `cnn_test_accuracy` and `hog_svm_test_accuracy` from
-`models/results.json`, e.g. "CNN 96.0% vs HOG+SVM 80.5% character accuracy on the 3,360-image AHCD test set"._
+**CNN 94.5% vs HOG + SVM 83.6% character accuracy on the 3,360-image AHCD test set** (13,440 training letters,
+15 epochs; AHCD has no separate validation split, so the per-epoch score is on the official test split and peaked at
+94.5%). Numbers in [`models/results.json`](models/results.json); confusion matrices in `models/confusion_cnn.png`
+and `confusion_hog_svm.png`. The website now uses the AHCD-trained SVM instead of the font bootstrap.
 
 What runs today, from a clean clone: the HOG + SVM bootstrap (trained on 2,688 augmented printed-font letters)
 reads the bundled sample letters and the sample word "كتب" correctly (see `tests/`). Printed fonts are not
@@ -57,8 +59,8 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 
 | Key | Variation | What changes | Result |
 |-----|-----------|--------------|--------|
-| `hog_svm` | HOG + SVM (baseline) | Fixed gradient-orientation features + linear SVM | 99.8% held-out on augmented fonts; AHCD: _TODO_ |
-| `cnn` | CNN | Learned convolutional features, trained on AHCD handwriting | _TODO from results.json_ (falls back to HOG+SVM with a note) |
+| `hog_svm` | HOG + SVM (baseline) | Fixed gradient-orientation features + linear SVM | 99.8% held-out on augmented fonts; AHCD: 83.6% test |
+| `cnn` | CNN | Learned convolutional features, trained on AHCD handwriting | **94.5% test** on AHCD (3,360 letters, 15 epochs) |
 | `word` | Word reader | Adds segmentation + right-to-left ordering in front of the classifier | Reads the sample word كتب (3/3 letters) |
 
 **Discussion.** HOG + SVM is fast, tiny (~50 KB) and easy to reason about: you can draw the HOG cells and see what

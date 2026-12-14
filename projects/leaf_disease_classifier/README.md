@@ -1,7 +1,7 @@
 # Crop Leaf-Disease Classifier
 
 > CSE381/CSE5635 Computer Vision portfolio · catalog #13 · Tier 3 · Advanced
-> **Status: working (classical baseline + severity); CNN waiting for Kaggle training** · **[Live demo](https://cv237239.vercel.app/p/leaf-disease-classifier)**
+> **Status: working (classical baseline, trained CNN, severity)** · **[Live demo](https://cv237239.vercel.app/p/leaf-disease-classifier)**
 
 Diagnoses common crop leaf diseases from a phone photo, comparing a classical colour/texture baseline
 with a transfer-learned CNN, and measures how much of the leaf is affected.
@@ -9,9 +9,12 @@ with a transfer-learned CNN, and measures how much of the leaf is affected.
 ![demo](samples/demo.gif)
 
 ## Result
-_TODO after running the Kaggle notebook: copy `cnn_test_accuracy` and `knn_test_accuracy` from
-`models/results.json`, e.g. "MobileNetV2 96.1% vs kNN baseline 71.4% test accuracy on 38 PlantVillage classes",
-and add `models/confusion_cnn.png`._
+**MobileNetV2 96.9% vs kNN baseline 55.3% test accuracy on 38 PlantVillage classes** (colour images,
+stratified 80/10/10 split, seed 42: 43,471 train / 5,417 val / 5,417 test). Best validation accuracy 96.7% after
+5 epochs with a frozen backbone (trained locally on an RTX 5070 Ti in 6 minutes). Numbers in
+[`models/results.json`](models/results.json); confusion matrices in `models/confusion_cnn.png` and `confusion_knn.png`.
+
+![CNN confusion matrix](models/confusion_cnn.png)
 
 What runs today, from a clean clone: on the procedural sample leaves (5 conditions, unseen seeds) the kNN
 baseline gets ≥ 85% right (see `tests/`), and the severity variation reports 0% for a healthy leaf and
@@ -52,8 +55,8 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 
 | Key | Variation | What changes | Result |
 |-----|-----------|--------------|--------|
-| `knn` | Colour/texture kNN (baseline) | Hand-crafted colour + LBP features, distance-weighted kNN | ≥ 85% on procedural leaves; PlantVillage: _TODO from results.json_ |
-| `cnn` | MobileNetV2 | Learned features, frozen ImageNet backbone + new head, ONNX | _TODO from results.json_ (falls back to kNN with a note until trained) |
+| `knn` | Colour/texture kNN (baseline) | Hand-crafted colour + LBP features, distance-weighted kNN | ≥ 85% on procedural leaves; PlantVillage: 55.3% test (1,000 images) |
+| `cnn` | MobileNetV2 | Learned features, frozen ImageNet backbone + new head, ONNX | **96.9% test** (best val 96.7%, 5 epochs) on 38 PlantVillage classes |
 | `severity` | Lesion severity | No classifier: segments lesions/yellowing and reports % affected + grade | 0% healthy, 2–16% diseased samples |
 
 **Discussion.** The kNN baseline only sees what I told it to measure (colour proportions and texture), so it

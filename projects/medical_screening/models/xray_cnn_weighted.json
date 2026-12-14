@@ -1,0 +1,8 @@
+{
+ "classes": [
+  "NORMAL",
+  "PNEUMONIA"
+ ],
+ "input_size": 224,
+ "threshold": 0.5949035882949829
+}

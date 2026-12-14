@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -17,9 +19,11 @@ def test_every_variant_returns_images(variant):
 
 @pytest.mark.parametrize("variant,tolerance", [("texture", 0.15), ("blobs", 0.05)])
 def test_count_close_to_ground_truth(variant, tolerance):
-    for seed in (111, 112, 113):  # the texture constant was fit on seeds 0-19
+    # the synthetic texture constant was fit on seeds 0-19; the shipped texture_calibration.json is fit on ShanghaiTech
+    cal = Path(__file__).parents[1] / "models" / "texture_calibration_synthetic.json"
+    for seed in (111, 112, 113):
         img, pts = crowd(seed)
-        m = run([img], {"variant": variant}).metrics
+        m = run([img], {"variant": variant, "calibration": str(cal)}).metrics
         assert abs(m["estimated_count"] - len(pts)) <= tolerance * len(pts)
 
 

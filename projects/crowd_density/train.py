@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import cv2
@@ -164,8 +165,8 @@ def train_cnn(args) -> None:
             return x, target, float(len(pts))
 
     root = Path(args.data)
-    train_dl = torch.utils.data.DataLoader(ShanghaiTech(list_split(root, "train"), True), batch_size=8, shuffle=True, num_workers=2)
-    test_dl = torch.utils.data.DataLoader(ShanghaiTech(list_split(root, "test"), False), batch_size=1, num_workers=2)
+    train_dl = torch.utils.data.DataLoader(ShanghaiTech(list_split(root, "train"), True), batch_size=8, shuffle=True, num_workers=0 if os.name == "nt" else 2)
+    test_dl = torch.utils.data.DataLoader(ShanghaiTech(list_split(root, "test"), False), batch_size=1, num_workers=0 if os.name == "nt" else 2)
     net = CrowdNet().to(device)
     opt = torch.optim.Adam(net.parameters(), lr=args.lr)
     scale = 100.0  # densities are tiny; scaling the target keeps the MSE gradients healthy

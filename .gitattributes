@@ -1,0 +1,4 @@
+# Model files are binary: never convert line endings or diff them as text
+*.onnx binary
+*.npz binary
+*.pth binary

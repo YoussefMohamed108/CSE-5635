@@ -1,0 +1,8 @@
+{
+ "train": 13440,
+ "test": 3360,
+ "epochs": 15,
+ "seed": 42,
+ "hog_svm_test_accuracy": 0.836,
+ "cnn_test_accuracy": 0.9452
+}

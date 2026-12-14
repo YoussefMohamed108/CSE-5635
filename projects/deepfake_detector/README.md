@@ -1,7 +1,7 @@
 # Deepfake Face-Frame Detector
 
 > CSE381/CSE5635 Computer Vision portfolio · catalog #15 · Tier 3 · Advanced
-> **Status: baseline working, CNN trains on Kaggle** · **[Live demo](https://cv237239.vercel.app/p/deepfake-detector)**
+> **Status: working (FFT baseline + trained CNN)** · **[Live demo](https://cv237239.vercel.app/p/deepfake-detector)**
 
 Classifies whether the face in a video frame is real or manipulated, and shows where the evidence is.
 
@@ -11,7 +11,11 @@ Classifies whether the face in a video frame is real or manipulated, and shows w
 
 ## Result
 - **FFT baseline, synthetic proxy set:** validation accuracy 0.905, AUC 0.974 (200 held-out synthetic frames, `train.py fft --synthetic`).
-- **On real data:** _TODO after the Kaggle run: "FFT AUC x.xx vs CNN AUC x.xx on the 140k-faces test split"._
+- **On real data (140k Real and Fake Faces):** EfficientNet-B0 CNN **99.8% test accuracy, AUC 1.000** (best validation
+  accuracy 99.8%; 3 epochs on 40,000 training faces, trained locally on an RTX 5070 Ti in 9 minutes). The FFT baseline
+  refit on 10,000 of these faces reaches only AUC 0.45 on validation: StyleGAN faces at 256×256 do not leave the
+  spectral peaks it looks for, so the shipped FFT weights stay the synthetic fit. 99.8% says the CNN has learned this
+  dataset's StyleGAN fingerprint; it is not evidence it would catch a different generator.
 
 The synthetic numbers prove the pipeline works end to end; they are **not** a claim about real deepfakes.
 The real comparison comes from the Kaggle notebook, which prints the test-set line to paste here.
@@ -41,8 +45,8 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 
 | Key | Variation | What changes | Result |
 |-----|-----------|--------------|--------|
-| `fft` | Frequency baseline | 32-number azimuthal spectrum + logistic regression; no deep model | AUC 0.974 on synthetic proxy frames; real-data AUC _TODO_ |
-| `cnn` | CNN | Transfer-learned EfficientNet-B0 on the face crop, exported to ONNX | _TODO after Kaggle run_ (says "not trained yet" until `deepfake_cnn.onnx` is in `models/`) |
+| `fft` | Frequency baseline | 32-number azimuthal spectrum + logistic regression; no deep model | AUC 0.974 on synthetic proxy frames; 140k faces: AUC 0.45 (no signal) |
+| `cnn` | CNN | Transfer-learned EfficientNet-B0 on the face crop, exported to ONNX | **99.8% test accuracy, AUC 1.000** on the 140k-faces test split |
 | `occlusion` | Evidence map | Same decision, plus where it comes from: grey-patch occlusion, scored by the CNN if present, else by the FFT model | Correctly lights up the region a scorer depends on (unit test) |
 
 **Discussion.** The FFT baseline is tiny, explainable and fast (one FFT per frame), and it looks at exactly the

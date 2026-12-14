@@ -43,7 +43,8 @@ def test_hog_has_324_values_and_ignores_contrast():
     assert np.allclose(a, b, atol=0.05)
 
 
-def test_hog_svm_reads_the_bundled_letters():
+def test_hog_svm_reads_the_bundled_letters(monkeypatch, tmp_path):
+    monkeypatch.setattr(core, "AHCD_SVM", tmp_path / "missing.npz")  # the font bootstrap, even after AHCD training
     d = np.load(core.FONT_SVM)
     preds, _ = core.classify_hog_svm(d["examples"])
     assert np.mean(np.array(preds) == d["example_labels"]) > 0.9

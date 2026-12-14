@@ -1,7 +1,7 @@
 # Medical Image Screening Classifier (chest X-ray)
 
 > CSE381/CSE5635 Computer Vision portfolio · catalog #18 · Tier 3 · Advanced
-> **Status: working with a classical stand-in; CNNs waiting for Kaggle training** · **[Live demo](https://cv237239.vercel.app/p/medical-screening)**
+> **Status: working (trained plain and class-weighted CNNs)** · **[Live demo](https://cv237239.vercel.app/p/medical-screening)**
 
 Screens a frontal chest X-ray as NORMAL or PNEUMONIA, reports precision and recall honestly, and shows
 where the model looked.
@@ -11,9 +11,14 @@ where the model looked.
 ![demo](samples/demo.gif)
 
 ## Result
-_TODO after running the Kaggle notebook: from `models/results.json`, e.g. "Recall 0.97 at precision 0.83
-(class-weighted, threshold 0.31) vs recall 0.99 / precision 0.75 (plain CNN) on the 624-image test split",
-and add `models/confusion_weighted.png`._
+**Recall 0.979 at precision 0.830 (class-weighted, threshold 0.595, accuracy 86.2%) vs recall 0.995 /
+precision 0.768 (plain CNN, accuracy 80.9%) on the 624-image test split.** Specificity rises from 0.50 to 0.67, so the
+weighted model sends a third fewer healthy patients for review while missing 8 of 390 pneumonia films instead of 2.
+AUC 0.948 vs 0.952; the classical opacity score reaches AUC 0.27. Training used 4,695 images with a stratified 521-image
+validation hold-out (6 epochs each, trained locally on an RTX 5070 Ti). Numbers in
+[`models/results.json`](models/results.json).
+
+![weighted confusion matrix](models/confusion_weighted.png)
 
 What runs today, from a clean clone: on procedural X-rays the classical opacity score separates normal from
 consolidated lungs (tests), and the occlusion map's hottest cell lands on the drawn consolidation.
@@ -59,8 +64,8 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 
 | Key | Variation | What changes | Result on the test split |
 |-----|-----------|--------------|--------------------------|
-| `cnn` | CNN (baseline) | Plain cross-entropy, threshold 0.5 | _TODO: recall / precision / AUC_ |
-| `weighted` | Class-weighted | Balanced loss + threshold tuned for ≥ 95% recall on validation | _TODO_ (classical fallback: threshold 0.35 instead of 0.5) |
+| `cnn` | CNN (baseline) | Plain cross-entropy, threshold 0.5 | Recall 0.995, precision 0.768, specificity 0.50, AUC 0.948 |
+| `weighted` | Class-weighted | Balanced loss + threshold tuned for ≥ 95% recall on validation | Recall 0.979, precision 0.830, specificity 0.67, AUC 0.952 (threshold 0.595) |
 | `occlusion` | Occlusion map | Same model, plus a sensitivity map of where it looks | _TODO: does the hot spot fall in the lungs on most test films?_ |
 
 **Discussion.** The plain CNN looks good on accuracy, but much of that comes from the imbalance: it rarely says

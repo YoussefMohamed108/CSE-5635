@@ -46,7 +46,8 @@ The variations fall into a few kinds of change. Seeing them side by side is the 
    (#10): a global correction can neutralise a colour cast but can never fix a shadow over half the image.
 4. **Hand-crafted features vs learned features.** kNN on colour/LBP (#13), HOG+SVM (#14), FFT spectrum (#15),
    edge texture (#17) vs a transfer-learned CNN. The classical baselines are tiny, explainable and run without a GPU;
-   the CNNs are expected to win on accuracy (filled in after Kaggle training) but are harder to audit.
+   the CNNs win clearly on the real datasets (PlantVillage 96.9% vs 55.3%, AHCD 94.5% vs 83.6%, ShanghaiTech B
+   MAE 12.0 vs 75.2, 140k faces AUC 1.00 vs 0.45) but are harder to audit.
 5. **Answer a different question with the same pipeline.** Ambiguity review and item analysis (#5), position
    heat-map (#6), lesion severity (#13), word reader (#14), speed estimate (#16): the detection stays the same, the
    output becomes more useful to a person.
@@ -55,8 +56,9 @@ The variations fall into a few kinds of change. Seeing them side by side is the 
 
 ## How the numbers were measured
 Results come from each project's `samples/make_sample.py`, which renders synthetic inputs with **known ground truth**,
-so every number here is reproducible from a clean clone with `pytest`. Tier 3 CNN rows show _TODO_ until the model is
-trained with the project's Kaggle notebook; each README also has a line for results on my own photos.
+so every number here is reproducible from a clean clone with `pytest`. Tier 3 rows also report each project's public
+dataset, measured with the trained models in `projects/<folder>/models/` (`train.py`, or the Kaggle notebook);
+each README also has a line for results on my own photos.
 
 ## Project by project
 
@@ -272,8 +274,8 @@ Tier 3 · Advanced · [project folder](../projects/leaf_disease_classifier) · [
 
 | Key | Variation | What changes | Result |
 |-----|-----------|--------------|--------|
-| `knn` | Colour/texture kNN (baseline) | Hand-crafted colour + LBP features, distance-weighted kNN | ≥ 85% on procedural leaves; PlantVillage: _TODO from results.json_ |
-| `cnn` | MobileNetV2 | Learned features, frozen ImageNet backbone + new head, ONNX | _TODO from results.json_ (falls back to kNN with a note until trained) |
+| `knn` | Colour/texture kNN (baseline) | Hand-crafted colour + LBP features, distance-weighted kNN | ≥ 85% on procedural leaves; PlantVillage: 55.3% test (1,000 images) |
+| `cnn` | MobileNetV2 | Learned features, frozen ImageNet backbone + new head, ONNX | **96.9% test** (best val 96.7%, 5 epochs) on 38 PlantVillage classes |
 | `severity` | Lesion severity | No classifier: segments lesions/yellowing and reports % affected + grade | 0% healthy, 2–16% diseased samples |
 
 **Discussion.** The kNN baseline only sees what I told it to measure (colour proportions and texture), so it
@@ -294,8 +296,8 @@ Tier 3 · Advanced · [project folder](../projects/arabic_ocr) · [live demo](ht
 
 | Key | Variation | What changes | Result |
 |-----|-----------|--------------|--------|
-| `hog_svm` | HOG + SVM (baseline) | Fixed gradient-orientation features + linear SVM | 99.8% held-out on augmented fonts; AHCD: _TODO_ |
-| `cnn` | CNN | Learned convolutional features, trained on AHCD handwriting | _TODO from results.json_ (falls back to HOG+SVM with a note) |
+| `hog_svm` | HOG + SVM (baseline) | Fixed gradient-orientation features + linear SVM | 99.8% held-out on augmented fonts; AHCD: 83.6% test |
+| `cnn` | CNN | Learned convolutional features, trained on AHCD handwriting | **94.5% test** on AHCD (3,360 letters, 15 epochs) |
 | `word` | Word reader | Adds segmentation + right-to-left ordering in front of the classifier | Reads the sample word كتب (3/3 letters) |
 
 **Discussion.** HOG + SVM is fast, tiny (~50 KB) and easy to reason about: you can draw the HOG cells and see what
@@ -315,8 +317,8 @@ Tier 3 · Advanced · [project folder](../projects/deepfake_detector) · [live d
 
 | Key | Variation | What changes | Result |
 |-----|-----------|--------------|--------|
-| `fft` | Frequency baseline | 32-number azimuthal spectrum + logistic regression; no deep model | AUC 0.974 on synthetic proxy frames; real-data AUC _TODO_ |
-| `cnn` | CNN | Transfer-learned EfficientNet-B0 on the face crop, exported to ONNX | _TODO after Kaggle run_ (says "not trained yet" until `deepfake_cnn.onnx` is in `models/`) |
+| `fft` | Frequency baseline | 32-number azimuthal spectrum + logistic regression; no deep model | AUC 0.974 on synthetic proxy frames; 140k faces: AUC 0.45 (no signal) |
+| `cnn` | CNN | Transfer-learned EfficientNet-B0 on the face crop, exported to ONNX | **99.8% test accuracy, AUC 1.000** on the 140k-faces test split |
 | `occlusion` | Evidence map | Same decision, plus where it comes from: grey-patch occlusion, scored by the CNN if present, else by the FFT model | Correctly lights up the region a scorer depends on (unit test) |
 
 **Discussion.** The FFT baseline is tiny, explainable and fast (one FFT per frame), and it looks at exactly the
@@ -337,7 +339,7 @@ Tier 3 · Advanced · [project folder](../projects/vehicle_counter) · [live dem
 | Key | Variation | What changes | Result on the synthetic junction |
 |-----|-----------|--------------|--------------------------------|
 | `mog2` | MOG2 + size rule (baseline) | Class from blob area only | 5/5 correct; crossings exact |
-| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on public MIO-TCD traffic-camera crops (motorbike / car / van / bus-truck / other; "other" blobs are not counted) | _TODO after Kaggle run_ (falls back to the size rule with a note until `vehicle_cnn.onnx` exists) |
+| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on public MIO-TCD traffic-camera crops (motorbike / car / van / bus-truck / other; "other" blobs are not counted) | **92.9% best validation accuracy** on 2,097 held-out MIO-TCD crops (5 classes, 12 epochs); on the drawn synthetic junction it rejects 4 of 5 cartoon vehicles as "other" (1/5 counted) |
 | `speed` | Speed estimate | Matches blobs between frames, converts displacement to km/h with a calibrated scale | Mean 56.6 km/h vs 56.7 true; max 72.0 vs 72.0 |
 
 **Discussion.** The size rule needs no training and is right whenever vehicle size is what separates the classes,
@@ -363,9 +365,9 @@ Tier 3 · Advanced · [project folder](../projects/crowd_density) · [live demo]
 
 | Key | Variation | What changes | Result (synthetic MAE) |
 |-----|-----------|--------------|------------------------|
-| `texture` | Texture density (baseline) | Canny edge pixels per cell × one calibrated constant | 4.6 people / image; ShanghaiTech B _TODO_ |
-| `blobs` | Head-blob counting | Multi-scale LoG finds each head; one blob = one person | 1.6 people / image; ShanghaiTech B _TODO_ |
-| `cnn` | CNN density map | MobileNetV2 density regression; count = sum of the map | _TODO after Kaggle run_ ("not trained yet" until `crowd_cnn.onnx` exists) |
+| `texture` | Texture density (baseline) | Canny edge pixels per cell × one calibrated constant | 4.6 people / image; ShanghaiTech B: MAE 75.2 (refit on Part B train) |
+| `blobs` | Head-blob counting | Multi-scale LoG finds each head; one blob = one person | 1.6 people / image; ShanghaiTech B: MAE 776.9 (LoG fires on texture in real photos) |
+| `cnn` | CNN density map | MobileNetV2 density regression; count = sum of the map | **ShanghaiTech B: MAE 12.0**, RMSE 19.7 (316 test images) |
 
 **Discussion.** Texture is the most robust to *what* people look like, since it never looks for a person, but it
 measures "busyness", not people: a patterned carpet, trees or a banner count as crowd, and in a very dense crowd
@@ -386,8 +388,8 @@ Tier 3 · Advanced · [project folder](../projects/medical_screening) · [live d
 
 | Key | Variation | What changes | Result on the test split |
 |-----|-----------|--------------|--------------------------|
-| `cnn` | CNN (baseline) | Plain cross-entropy, threshold 0.5 | _TODO: recall / precision / AUC_ |
-| `weighted` | Class-weighted | Balanced loss + threshold tuned for ≥ 95% recall on validation | _TODO_ (classical fallback: threshold 0.35 instead of 0.5) |
+| `cnn` | CNN (baseline) | Plain cross-entropy, threshold 0.5 | Recall 0.995, precision 0.768, specificity 0.50, AUC 0.948 |
+| `weighted` | Class-weighted | Balanced loss + threshold tuned for ≥ 95% recall on validation | Recall 0.979, precision 0.830, specificity 0.67, AUC 0.952 (threshold 0.595) |
 | `occlusion` | Occlusion map | Same model, plus a sensitivity map of where it looks | _TODO: does the hot spot fall in the lungs on most test films?_ |
 
 **Discussion.** The plain CNN looks good on accuracy, but much of that comes from the imbalance: it rarely says
