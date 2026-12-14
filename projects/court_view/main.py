@@ -1,7 +1,7 @@
 """Command-line entry point.
 
 Usage (from the repository root):
-    python -m projects.court_view.main IMAGE [--variant template|colour|heatmap] [--out DIR]
+    python -m projects.court_view.main IMAGE [IMAGE ...] [--variant template|colour|heatmap] [--out DIR]
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .core import VARIANTS, run
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Court Lines & Top-Down Tactical View")
-    ap.add_argument("images", help="input image path")
+    ap.add_argument("images", nargs="+", help="photo(s) from the same fixed camera (several frames only for --variant heatmap)")
     ap.add_argument("--variant", choices=VARIANTS, default=VARIANTS[0])
     ap.add_argument("--out", default="outputs/court_view", help="output folder")
     args = ap.parse_args()
