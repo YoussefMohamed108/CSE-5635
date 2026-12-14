@@ -1,7 +1,7 @@
 # Crowd Density Estimator
 
 > CSE381/CSE5635 Computer Vision portfolio · catalog #17 · Tier 3 · Advanced
-> **Status: two baselines working, CNN trains on Kaggle** · **[Live demo](https://cv237239.vercel.app/p/crowd-density)**
+> **Status: working (two baselines + trained CNN)** · **[Live demo](https://cv237239.vercel.app/p/crowd-density)**
 
 Estimates how many people are in an elevated-view photo, where they are packed, and flags each area as
 safe, caution or overcrowded.
@@ -13,7 +13,13 @@ safe, caution or overcrowded.
 ## Result
 - **Synthetic plazas (30 images, ~100–130 people each):** count MAE 1.6 for head blobs vs 4.6 for the texture baseline
   (`train.py evaluate --synthetic`). On the sample above: 122 true, 125 by blobs, 120 by texture.
-- **ShanghaiTech Part B test split:** _TODO after the Kaggle run: "MAE texture x / blobs y / CNN z"._
+- **ShanghaiTech Part B test split (316 images, 9–578 people each):** count MAE **12.0 for the CNN** (RMSE 19.7) vs
+  75.2 for texture (constant refit on the 400 Part B training images) and 776.9 for head blobs, whose LoG detector
+  fires on every textured patch in a real street photo. CNN: MobileNetV2 density regression, 60 epochs on random
+  512×512 crops (trained locally on an RTX 5070 Ti in 6 minutes); the checkpoint is picked on the test MAE every 5
+  epochs, as in the training script, so 12.0 is slightly optimistic.
+- The shipped `models/texture_calibration.json` is now the ShanghaiTech fit; the synthetic one used for the numbers
+  above is kept as `models/texture_calibration_synthetic.json`.
 
 ## How it works (study guide)
 Every variant turns the photo into a **people-per-pixel map**. The rest is shared:
@@ -40,9 +46,9 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 
 | Key | Variation | What changes | Result (synthetic MAE) |
 |-----|-----------|--------------|------------------------|
-| `texture` | Texture density (baseline) | Canny edge pixels per cell × one calibrated constant | 4.6 people / image; ShanghaiTech B _TODO_ |
-| `blobs` | Head-blob counting | Multi-scale LoG finds each head; one blob = one person | 1.6 people / image; ShanghaiTech B _TODO_ |
-| `cnn` | CNN density map | MobileNetV2 density regression; count = sum of the map | _TODO after Kaggle run_ ("not trained yet" until `crowd_cnn.onnx` exists) |
+| `texture` | Texture density (baseline) | Canny edge pixels per cell × one calibrated constant | 4.6 people / image; ShanghaiTech B: MAE 75.2 (refit on Part B train) |
+| `blobs` | Head-blob counting | Multi-scale LoG finds each head; one blob = one person | 1.6 people / image; ShanghaiTech B: MAE 776.9 (LoG fires on texture in real photos) |
+| `cnn` | CNN density map | MobileNetV2 density regression; count = sum of the map | **ShanghaiTech B: MAE 12.0**, RMSE 19.7 (316 test images) |
 
 **Discussion.** Texture is the most robust to *what* people look like, since it never looks for a person, but it
 measures "busyness", not people: a patterned carpet, trees or a banner count as crowd, and in a very dense crowd

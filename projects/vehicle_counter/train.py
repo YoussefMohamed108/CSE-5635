@@ -40,6 +40,7 @@ import argparse
 import json
 import os
 import random
+import shutil
 from pathlib import Path
 
 import cv2
@@ -78,6 +79,17 @@ def find_class_root(src: Path) -> list[Path]:
     return roots
 
 
+def _link_or_copy(src: Path, dst: Path) -> None:
+    """Symlink (Linux/Kaggle); on Windows without symlink rights fall back to a hard link, then a copy."""
+    try:
+        dst.symlink_to(src)
+    except OSError:
+        try:
+            os.link(src, dst)
+        except OSError:
+            shutil.copy2(src, dst)
+
+
 def prepare_dataset(src: Path, out: Path, per_class: int = 3000, valid_frac: float = 0.15, seed: int = 0) -> dict:
     """Merge the dataset's class folders into CLASS_MAP classes, cap, split, and symlink into out/."""
     roots = find_class_root(src)
@@ -105,7 +117,7 @@ def prepare_dataset(src: Path, out: Path, per_class: int = 3000, valid_frac: flo
             for k, p in enumerate(part):
                 link = d / f"{k:05d}{p.suffix.lower()}"
                 if not link.exists():
-                    link.symlink_to(p.resolve())
+                    _link_or_copy(p.resolve(), link)
         summary[cls] = {"train": len(paths) - n_valid, "valid": n_valid}
     print("class roots:", [str(r) for r in roots])
     if skipped:

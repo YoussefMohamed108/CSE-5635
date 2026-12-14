@@ -1,0 +1,11 @@
+{
+ "classes": 38,
+ "train": 43471,
+ "val": 5417,
+ "test": 5417,
+ "cnn_test_accuracy": 0.9694,
+ "knn_test_accuracy": 0.553,
+ "knn_test_images": 1000,
+ "epochs": 5,
+ "seed": 42
+}

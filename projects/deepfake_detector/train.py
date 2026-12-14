@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import cv2
@@ -137,7 +138,7 @@ def train_cnn(args: argparse.Namespace) -> None:
         if args.limit:
             idx = torch.randperm(len(ds), generator=torch.Generator().manual_seed(0))[: args.limit]
             ds = torch.utils.data.Subset(ds, idx.tolist())
-        return torch.utils.data.DataLoader(ds, batch_size=args.batch, shuffle=split == "train", num_workers=2)
+        return torch.utils.data.DataLoader(ds, batch_size=args.batch, shuffle=split == "train", num_workers=0 if os.name == "nt" else 2)
 
     train_dl, valid_dl = load("train", train_tf), load("valid", eval_tf)
 

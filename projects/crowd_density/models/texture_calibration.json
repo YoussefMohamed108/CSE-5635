@@ -1,5 +1,5 @@
 {
- "people_per_edge_px": 0.017392529681538503,
- "head_px": 13.0,
- "source": "synthetic plaza (train.py texture --synthetic)"
+ "people_per_edge_px": 0.002781144535460498,
+ "head_px": 20.0,
+ "source": "part_B train (400 images)"
 }

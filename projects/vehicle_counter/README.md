@@ -1,7 +1,7 @@
 # Cairo Junction Vehicle Counter
 
 > CSE381/CSE5635 Computer Vision portfolio · catalog #16 · Tier 3 · Advanced
-> **Status: baseline working, CNN trains on Kaggle** · **[Live demo](https://cv237239.vercel.app/p/vehicle-counter)**
+> **Status: working (baseline + trained CNN)** · **[Live demo](https://cv237239.vercel.app/p/vehicle-counter)**
 
 Detects, counts and classifies vehicles at a junction from one fixed camera, and estimates their speed.
 
@@ -12,7 +12,9 @@ Detects, counts and classifies vehicles at a junction from one fixed camera, and
 ## Result
 - **Synthetic junction (bundled, ground truth known):** 5/5 vehicles found and classed correctly from 1, 2 or 3 stills;
   line crossings exact; mean speed 56.6 km/h vs 56.7 true (within 5%); a 100-frame clip counts each of the 4 crossing vehicles once.
-- **Real footage:** _TODO: "count error x% vs my hand count on N Cairo clips; CNN crop accuracy y% vs size rule z%"._
+- **CNN crop classifier (MIO-TCD):** best validation accuracy **92.9%** on 2,097 held-out crops (5 merged classes,
+  up to 3,000 per class, 85/15 split, 12 epochs, MobileNetV3-Small, trained locally on an RTX 5070 Ti).
+- **Real footage:** _TODO: "count error x% vs my hand count on N Cairo clips"._
 
 ## How it works (study guide)
 1. **Background picture** (`estimate_background`). A large `cv2.medianBlur` of a 1/4-size copy erases every vehicle
@@ -41,7 +43,7 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 | Key | Variation | What changes | Result on the synthetic junction |
 |-----|-----------|--------------|--------------------------------|
 | `mog2` | MOG2 + size rule (baseline) | Class from blob area only | 5/5 correct; crossings exact |
-| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on public MIO-TCD traffic-camera crops (motorbike / car / van / bus-truck / other; "other" blobs are not counted) | _TODO after Kaggle run_ (falls back to the size rule with a note until `vehicle_cnn.onnx` exists) |
+| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on public MIO-TCD traffic-camera crops (motorbike / car / van / bus-truck / other; "other" blobs are not counted) | **92.9% best validation accuracy** on 2,097 held-out MIO-TCD crops (5 classes, 12 epochs); on the drawn synthetic junction it rejects 4 of 5 cartoon vehicles as "other" (1/5 counted) |
 | `speed` | Speed estimate | Matches blobs between frames, converts displacement to km/h with a calibrated scale | Mean 56.6 km/h vs 56.7 true; max 72.0 vs 72.0 |
 
 **Discussion.** The size rule needs no training and is right whenever vehicle size is what separates the classes,

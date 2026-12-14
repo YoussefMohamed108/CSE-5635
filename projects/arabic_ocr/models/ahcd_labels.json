@@ -1,0 +1,33 @@
+{
+ "classes": [
+  "alif",
+  "baa",
+  "taa",
+  "thaa",
+  "jeem",
+  "haa",
+  "khaa",
+  "dal",
+  "thal",
+  "raa",
+  "zay",
+  "seen",
+  "sheen",
+  "sad",
+  "dad",
+  "taa_m",
+  "thaa_m",
+  "ain",
+  "ghain",
+  "faa",
+  "qaf",
+  "kaf",
+  "lam",
+  "meem",
+  "noon",
+  "ha",
+  "waw",
+  "yaa"
+ ],
+ "input_size": 32
+}

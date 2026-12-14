@@ -28,7 +28,13 @@ def test_features_are_fixed_length_and_finite():
     assert f.shape == (36,) and np.isfinite(f).all()
 
 
-def test_knn_baseline_separates_procedural_conditions():
+@pytest.fixture
+def procedural_bank(monkeypatch, tmp_path):
+    """Use the procedural bootstrap bank even when a PlantVillage knn_bank.npz has been trained."""
+    monkeypatch.setattr(core, "load_bank", lambda path=None: core._bank(str(tmp_path / "missing.npz"), 0.0))
+
+
+def test_knn_baseline_separates_procedural_conditions(procedural_bank):
     # unseen seeds (the bank uses 1000+), 6 per condition
     correct = sum(run([synthetic_leaf(c, seed=7000 + s)]).metrics["prediction"] == c
                   for c in CONDITIONS for s in range(6))
@@ -41,7 +47,7 @@ def test_severity_orders_healthy_below_diseased():
     assert all(pct[c] > pct["healthy"] + 1 for c in CONDITIONS if c != "healthy")
 
 
-def test_cnn_without_model_falls_back_with_a_clear_note(tmp_path, monkeypatch):
+def test_cnn_without_model_falls_back_with_a_clear_note(tmp_path, monkeypatch, procedural_bank):
     monkeypatch.setattr(core, "load_model", lambda: None)
     result = run([synthetic_leaf("yellowing", seed=5)], {"variant": "cnn"})
     assert "not trained yet" in result.notes
