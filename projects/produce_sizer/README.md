@@ -12,7 +12,7 @@ ruler, so a market stall or farm can grade produce by size without callipers.
 
 ## Result
 Synthetic orange of true size **72 × 64 mm**, photographed at an angle: measured **71.7 × 65.3 mm** (error ≤ 1.3 mm).
-On a colourful placemat Otsu is off by 15–39 mm, GrabCut stays within 0.5 mm on 4 test scenes.
+On a colourful placemat Otsu is off by 15–39 mm, GrabCut stays within 1.5 mm on all 4 test scenes.
 _TODO: mean absolute error vs calliper on your own photos._
 
 ## How it works (study guide)
@@ -38,7 +38,7 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 | Key | Variation | What changes | Synthetic result |
 |-----|-----------|--------------|------------------|
 | `otsu` | Otsu (baseline) | `cv2.threshold(..., THRESH_OTSU)` on the HSV saturation channel, largest blob | ±1.3 mm on a plain table; +15 to +39 mm on a placemat |
-| `grabcut` | GrabCut | `cv2.grabCut` seeded from the distance-transform peak of the Otsu mask, then an opening with a disc ⅓ of the fruit radius | ±1.3 mm plain; ±0.8 mm on the placemat |
+| `grabcut` | GrabCut | `cv2.grabCut` seeded from the distance-transform peak of the Otsu mask, then an opening with a disc ⅓ of the fruit radius | ±1.3 mm plain; ±1.5 mm on the placemat |
 | `ripeness` | Size + ripeness | Baseline size + circular mean hue of the fruit → ripe / turning / unripe and a 0–100 score | orange → ripe 95, yellow → turning 55, green → unripe 0 |
 
 **Discussion.** Otsu picks the single threshold that best separates two histogram peaks, which is perfect when
