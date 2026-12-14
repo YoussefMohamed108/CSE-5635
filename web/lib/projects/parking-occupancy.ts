@@ -7,12 +7,12 @@ const project: Project = {
   "folder": "parking_occupancy",
   "title": "Smart Parking Occupancy",
   "tier": 2,
-  "status": "planned",
+  "status": "live",
   "what": "Reports which marked parking bays are occupied from one fixed camera.",
   "pipeline": "bay ROIs (once) → edge density / MOG2 per bay → occupied/free → temporal smoothing (video)",
-  "input": "one frame from the fixed car-park camera (bay layout in samples/)",
+  "input": "one frame from the fixed car-park camera, or 2–5 frames (for MOG2 the first should show the lot empty; the last is classified)",
   "minImages": 1,
-  "maxImages": 1,
+  "maxImages": 5,
   "variants": [
     {
       "key": "edges",
@@ -29,7 +29,8 @@ const project: Project = {
       "label": "Colour variance",
       "summary": "Local colour variance per bay; robust to shadows"
     }
-  ]
+  ],
+  "samples": ["/samples/parking-occupancy/edges.jpg", "/samples/parking-occupancy/texture_shadow.jpg", "/samples/parking-occupancy/mog2_mask.jpg"]
 };
 
 export default project;

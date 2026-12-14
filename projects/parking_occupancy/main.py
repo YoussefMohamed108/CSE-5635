@@ -18,7 +18,7 @@ from .core import VARIANTS, run
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Smart Parking Occupancy")
-    ap.add_argument("images", help="input image path")
+    ap.add_argument("images", nargs="+", help="one frame, or several frames from the same camera (last one is classified)")
     ap.add_argument("--variant", choices=VARIANTS, default=VARIANTS[0])
     ap.add_argument("--out", default="outputs/parking_occupancy", help="output folder")
     args = ap.parse_args()
