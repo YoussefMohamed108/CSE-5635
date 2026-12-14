@@ -8,33 +8,46 @@ course **baseline** plus **creative variations** of my own, behind one website w
 Pick a project in the switcher, upload your own image, and flip between the baseline and the variations to
 compare them. Each project README has a **"Variations and how they differ"** section with results.
 
-| # | Project | Tier | Course milestone | Variations (beyond the baseline) | Live | Status |
-|---|---------|------|------------------|----------------------------------|------|--------|
-| 01 | [Document & ID Scanner](projects/document_scanner) | 1 | M1 | Hough corners · Receipt mode | [demo](https://cv237239.vercel.app/p/document-scanner) | ✅ working |
-| 02 | [Ring-Road Lane Detector](projects/lane_detector) | 1 | M1 | Curved lanes · Night mode | [demo](https://cv237239.vercel.app/p/lane-detector) | 🛠 in progress |
-| 03 | [Campus Panorama Stitcher](projects/panorama_stitcher) | 1 | M2 | Cylindrical · Multi-band blend | [demo](https://cv237239.vercel.app/p/panorama-stitcher) | 🛠 in progress |
-| 04 | [Egyptian Coin Counter](projects/coin_counter) | 1 | M1 | Watershed · Colour check | [demo](https://cv237239.vercel.app/p/coin-counter) | 🛠 in progress |
-| 05 | [Bubble-Sheet Exam Grader](projects/bubble_sheet_grader) | 1 | M1 | Ambiguity review · Item analysis | [demo](https://cv237239.vercel.app/p/bubble-sheet-grader) | 🛠 in progress |
-| 06 | [Court Lines & Top-Down Tactical View](projects/court_view) | 1 | M1 | Colour-segmented lines · Position heat-map | [demo](https://cv237239.vercel.app/p/court-view) | 🛠 in progress |
-| 07 | [Smart Parking Occupancy](projects/parking_occupancy) | 2 | M4 | MOG2 background · Colour variance | [demo](https://cv237239.vercel.app/p/parking-occupancy) | 🛠 in progress |
-| 08 | [Photogrammetric Produce Sizer](projects/produce_sizer) | 2 | M2 | GrabCut · Size + ripeness | [demo](https://cv237239.vercel.app/p/produce-sizer) | 🛠 in progress |
-| 09 | [Pilgrim ID & Luggage-Tag Rectifier](projects/id_rectifier) | 2 | M2 | Retinex · Gray-world + gamma | [demo](https://cv237239.vercel.app/p/id-rectifier) | 🛠 in progress |
-| 10 | [Desert HDR Fusion](projects/hdr_fusion) | 2 | M2 | Mertens fusion · Single-shot pseudo-HDR | [demo](https://cv237239.vercel.app/p/hdr-fusion) | 🛠 in progress |
-| 11 | [Build-Your-Own ISP](projects/isp_demo) | 2 | M2 | Edge-aware demosaic · Night mode | [demo](https://cv237239.vercel.app/p/isp-demo) | 🛠 in progress |
-| 12 | [AR Museum & Campus Guide](projects/ar_guide) | 2 | M2 | Natural marker · Multi-marker | [demo](https://cv237239.vercel.app/p/ar-guide) | 🛠 in progress |
-| 13 | [Crop Leaf-Disease Classifier](projects/leaf_disease_classifier) | 3 | M3 | MobileNetV2 · Lesion severity | [demo](https://cv237239.vercel.app/p/leaf-disease-classifier) | 🛠 in progress |
-| 14 | [Arabic Handwritten Character Classifier](projects/arabic_ocr) | 3 | M3 | CNN · Word reader | [demo](https://cv237239.vercel.app/p/arabic-ocr) | 🛠 in progress |
-| 15 | [Deepfake Face-Frame Detector](projects/deepfake_detector) | 3 | M3 | CNN · Evidence map | [demo](https://cv237239.vercel.app/p/deepfake-detector) | 🛠 in progress |
-| 16 | [Cairo Junction Vehicle Counter](projects/vehicle_counter) | 3 | M3+M4 | CNN classifier · Speed estimate | [demo](https://cv237239.vercel.app/p/vehicle-counter) | 🛠 in progress |
-| 17 | [Crowd Density Estimator](projects/crowd_density) | 3 | M3+M4 | Head-blob counting · CNN density map | [demo](https://cv237239.vercel.app/p/crowd-density) | 🛠 in progress |
-| 18 | [Medical Image Screening Classifier](projects/medical_screening) | 3 | M3 | Class-weighted · Occlusion map | [demo](https://cv237239.vercel.app/p/medical-screening) | 🛠 in progress |
+| # | Project | Tier | Milestone | Variations (beyond the baseline) | Headline result | Live |
+|---|---------|------|-----------|----------------------------------|-----------------|------|
+| 01 | [Document & ID Scanner](projects/document_scanner) | 1 | M1 | Hough corners · Receipt mode | Corners within 12 px of truth; Hough variant still rectifies with a corner covered | [demo](https://cv237239.vercel.app/p/document-scanner) |
+| 02 | [Ring-Road Lane Detector](projects/lane_detector) | 1 | M1 | Curved lanes · Night mode | Curve radius 150 m vs true 146 m; night mode finds both lanes on 5/5 dark frames (baseline 0/5) | [demo](https://cv237239.vercel.app/p/lane-detector) |
+| 03 | [Campus Panorama Stitcher](projects/panorama_stitcher) | 1 | M2 | Cylindrical · Multi-band blend | Focal length 603.7 px (true 600); multi-band blend leaves 13× fewer ghost pixels | [demo](https://cv237239.vercel.app/p/panorama-stitcher) |
+| 04 | [Egyptian Coin Counter](projects/coin_counter) | 1 | M1 | Watershed · Colour check | Exact total on 10/10 photos; only the colour check survives a 3% scale error | [demo](https://cv237239.vercel.app/p/coin-counter) |
+| 05 | [Bubble-Sheet Exam Grader](projects/bubble_sheet_grader) | 1 | M1 | Ambiguity review · Item analysis | 100% per-bubble read accuracy; review mode flags exactly the double/faint marks | [demo](https://cv237239.vercel.app/p/bubble-sheet-grader) |
+| 06 | [Court Lines & Top-Down Tactical View](projects/court_view) | 1 | M1 | Colour-segmented lines · Position heat-map | Court corners within 2.4 px; players placed within 0.22 m | [demo](https://cv237239.vercel.app/p/court-view) |
+| 07 | [Smart Parking Occupancy](projects/parking_occupancy) | 2 | M4 | MOG2 background · Colour variance | Under hard shadow: edges 9/12, MOG2 10/12, colour variance 12/12 bays | [demo](https://cv237239.vercel.app/p/parking-occupancy) |
+| 08 | [Photogrammetric Produce Sizer](projects/produce_sizer) | 2 | M2 | GrabCut · Size + ripeness | 72×64 mm orange within 1.3 mm; GrabCut stays within 1.5 mm on clutter (Otsu off by 15–39 mm) | [demo](https://cv237239.vercel.app/p/produce-sizer) |
+| 09 | [Pilgrim ID & Luggage-Tag Rectifier](projects/id_rectifier) | 2 | M2 | Retinex · Gray-world + gamma | Ink F1 0.21 raw → 0.99 with retinex | [demo](https://cv237239.vercel.app/p/id-rectifier) |
+| 10 | [Desert HDR Fusion](projects/hdr_fusion) | 2 | M2 | Mertens fusion · Single-shot pseudo-HDR | Clipped pixels 36.9% → 0.3% (Debevec), 12.0% (Mertens) | [demo](https://cv237239.vercel.app/p/hdr-fusion) |
+| 11 | [Build-Your-Own ISP](projects/isp_demo) | 2 | M2 | Edge-aware demosaic · Night mode | PSNR 18.1 → 22.5 dB with edge-aware demosaic; night mode noise 9.9 → 1.6 | [demo](https://cv237239.vercel.app/p/isp-demo) |
+| 12 | [AR Museum & Campus Guide](projects/ar_guide) | 2 | M2 | Natural marker · Multi-marker | ArUco distance error 0.2%, 0.19 px reprojection; 3/3 markers in multi mode | [demo](https://cv237239.vercel.app/p/ar-guide) |
+| 13 | [Crop Leaf-Disease Classifier](projects/leaf_disease_classifier) | 3 | M3 | MobileNetV2 · Lesion severity | kNN baseline works now; CNN accuracy after Kaggle training | [demo](https://cv237239.vercel.app/p/leaf-disease-classifier) |
+| 14 | [Arabic Handwritten Character Classifier](projects/arabic_ocr) | 3 | M3 | CNN · Word reader | HOG+SVM baseline works now; CNN accuracy after Kaggle training | [demo](https://cv237239.vercel.app/p/arabic-ocr) |
+| 15 | [Deepfake Face-Frame Detector](projects/deepfake_detector) | 3 | M3 | CNN · Evidence map | FFT baseline AUC 0.974 (synthetic); CNN after Kaggle training | [demo](https://cv237239.vercel.app/p/deepfake-detector) |
+| 16 | [Cairo Junction Vehicle Counter](projects/vehicle_counter) | 3 | M3+M4 | CNN classifier · Speed estimate | 5/5 vehicles counted and classified; speed within 5% | [demo](https://cv237239.vercel.app/p/vehicle-counter) |
+| 17 | [Crowd Density Estimator](projects/crowd_density) | 3 | M3+M4 | Head-blob counting · CNN density map | MAE 1.6 people (blobs) vs 4.6 (texture) | [demo](https://cv237239.vercel.app/p/crowd-density) |
+| 18 | [Medical Image Screening Classifier](projects/medical_screening) | 3 | M3 | Class-weighted · Occlusion map | Classical opacity score works now; CNN recall/precision after Kaggle training | [demo](https://cv237239.vercel.app/p/medical-screening) |
 
 Milestones: M1 Classical toolkit · M2 Camera & image pipeline · M3 Deep vision · M4 Motion & segmentation.
 
+Headline results are measured on synthetic inputs with known ground truth (each project's `samples/make_sample.py`),
+so every number is reproducible from a clean clone; each README also has a line for results on my own photos.
+Tier 3 CNN variants need a model trained with the project's Kaggle notebook (see below); their classical
+baselines work without one.
+
 ## How the variations are compared
+📊 **[docs/VARIATIONS.md](docs/VARIATIONS.md)** puts every comparison in one place: an overview of which variation
+wins where, the patterns that repeat across projects, and each project's full table and discussion.
+
 Every project exposes the same `run(images, {"variant": ...})` function, so the baseline and its variations
 run on the **same inputs** and report the **same metrics**. Each README's variations table lists what changes,
 the result on my test set, and a short discussion of where each one wins and fails.
+
+## Training the Tier 3 models
+Projects #13–#18 each have `notebooks/` with a Kaggle notebook and a `train.py`. Run the notebook on Kaggle with a
+GPU, download the exported `.onnx` file(s) into `projects/<folder>/models/`, and the CNN variants switch on
+automatically. Until then they report "model not trained yet" and the classical baseline answers instead.
 
 ## Repository layout
 
