@@ -117,3 +117,9 @@ def test_crop_extraction_from_video(tmp_path):
     writer.release()
     n = extract_crops(path, tmp_path / "crops", every=5, warmup=40)
     assert n >= 8  # ~4 sampled frames x 4-5 whole vehicles
+
+
+def test_website_string_params_are_converted():
+    imgs, _ = frames(3, gap=GAP)
+    m = run(imgs, {"variant": "speed", "frame_gap": "4", "line_frac": "0.5"}).metrics
+    assert m["mean_speed_kmh"] == pytest.approx(56.7, rel=0.05)

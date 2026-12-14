@@ -223,6 +223,13 @@ def run(images: list[np.ndarray], params: dict[str, Any] | None = None) -> CVRes
     params = {**DEFAULT_PARAMS, **(params or {})}
     if params["variant"] not in VARIANTS:
         raise ValueError(f"variant must be one of {VARIANTS}")
+    # the website sends dropdown values as strings: convert numbers back to the default's type
+    for key, default in DEFAULT_PARAMS.items():
+        if isinstance(default, (int, float)) and not isinstance(default, bool):
+            try:
+                params[key] = type(default)(float(params[key]))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{key} must be a number") from exc
     shape = images[0].shape
     if any(im.shape != shape for im in images):
         raise ValueError("all frames must have the same size (same fixed camera)")
