@@ -36,8 +36,19 @@ def test_document_scanner_endpoint():
 
 
 def test_planned_project_returns_501():
-    r = client.post(
-        "/api/coin-counter/process",
+    # a project whose run() is still a stub; built here so the test does not depend on which
+    # catalog projects happen to be unfinished
+    from fastapi import FastAPI
+
+    from cvkit.api import make_router
+
+    def stub(images, params):
+        raise NotImplementedError
+
+    stub_app = FastAPI()
+    stub_app.include_router(make_router("stub-project", stub))
+    r = TestClient(stub_app).post(
+        "/api/stub-project/process",
         files={"files": ("x.png", png_bytes(synthetic_page()), "image/png")},
     )
     assert r.status_code == 501
