@@ -7,12 +7,12 @@ const project: Project = {
   "folder": "bubble_sheet_grader",
   "title": "Bubble-Sheet Exam Grader",
   "tier": 1,
-  "status": "planned",
+  "status": "live",
   "what": "Grades photographed multiple-choice bubble sheets against an answer key, with per-question item analysis.",
   "pipeline": "4 corner markers → homography rectify → adaptive threshold → bubble contours → fill ratio → score vs key",
-  "input": "one photo of a filled bubble sheet (template in samples/)",
+  "input": "one or more photos of filled bubble sheets (print the template first; Item analysis needs a class batch)",
   "minImages": 1,
-  "maxImages": 1,
+  "maxImages": 30,
   "variants": [
     {
       "key": "standard",
@@ -29,6 +29,12 @@ const project: Project = {
       "label": "Item analysis",
       "summary": "Per-question facility heat-map across a batch"
     }
+  ],
+  "samples": [
+    "/samples/bubble-sheet-grader/standard.jpg",
+    "/samples/bubble-sheet-grader/review.jpg",
+    "/samples/bubble-sheet-grader/heatmap.png",
+    "/samples/bubble-sheet-grader/template.png"
   ]
 };
 

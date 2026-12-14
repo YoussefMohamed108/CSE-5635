@@ -7,12 +7,12 @@ const project: Project = {
   "folder": "court_view",
   "title": "Court Lines & Top-Down Tactical View",
   "tier": 1,
-  "status": "planned",
+  "status": "live",
   "what": "Detects a sports court's line markings in one photo and warps it into a top-down tactical diagram.",
   "pipeline": "colour/edge line segmentation → Hough lines → match to a court template → homography → top-down warp",
-  "input": "one photo of a futsal/basketball court from the stands",
+  "input": "one photo of a futsal court from the stands (Position heat-map: up to 10 frames from the same fixed camera)",
   "minImages": 1,
-  "maxImages": 1,
+  "maxImages": 10,
   "variants": [
     {
       "key": "template",
@@ -29,6 +29,12 @@ const project: Project = {
       "label": "Position heat-map",
       "summary": "Accumulates projected positions into a top-down heat-map"
     }
+  ],
+  "samples": [
+    "/samples/court-view/template-detected.jpg",
+    "/samples/court-view/top-down.jpg",
+    "/samples/court-view/colour-busy-stands.jpg",
+    "/samples/court-view/heatmap.jpg"
   ]
 };
 

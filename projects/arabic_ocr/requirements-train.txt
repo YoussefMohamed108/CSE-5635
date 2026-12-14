@@ -4,3 +4,6 @@ torch==2.15.0
 torchvision==0.29.2
 scikit-learn==1.10.0
 matplotlib==3.11.2
+pillow==13.0.0  # samples/make_bank.py renders the font bootstrap glyphs
+onnx==1.23.2
+onnxscript==0.7.2  # needed by torch.onnx.export (new exporter)

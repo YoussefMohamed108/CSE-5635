@@ -7,7 +7,7 @@ const project: Project = {
   "folder": "lane_detector",
   "title": "Ring-Road Lane Detector",
   "tier": 1,
-  "status": "planned",
+  "status": "live",
   "what": "Classical, explainable lane-marking detector for dashcam footage that a regulator could audit line by line.",
   "pipeline": "grayscale+blur → Canny → trapezoid ROI → HoughLinesP → slope-based left/right split → temporal smoothing (video)",
   "input": "one dashcam frame (full video runs from the CLI)",
@@ -29,6 +29,12 @@ const project: Project = {
       "label": "Night mode",
       "summary": "HSV white/yellow masks + CLAHE before edges"
     }
+  ],
+  "samples": [
+    "/samples/lane-detector/hough-day.jpg",
+    "/samples/lane-detector/curved.jpg",
+    "/samples/lane-detector/curved-birdseye.jpg",
+    "/samples/lane-detector/night.jpg"
   ]
 };
 

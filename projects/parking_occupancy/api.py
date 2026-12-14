@@ -4,4 +4,4 @@ from cvkit.api import make_router
 
 from .core import run
 
-router = make_router("parking-occupancy", run, min_images=1, max_images=1)
+router = make_router("parking-occupancy", run, min_images=1, max_images=5)

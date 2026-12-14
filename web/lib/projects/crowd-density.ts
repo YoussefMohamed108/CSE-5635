@@ -7,9 +7,9 @@ const project: Project = {
   "folder": "crowd_density",
   "title": "Crowd Density Estimator",
   "tier": 3,
-  "status": "planned",
+  "status": "live",
   "what": "Estimates crowd density from an elevated view and flags safe / caution / overcrowded zones.",
-  "pipeline": "edge/texture density baseline → blob counting → lightweight CNN density regression → heat-map + thresholds",
+  "pipeline": "Canny texture / LoG head blobs / CNN density map → people per cell → people per m² → safe / caution / overcrowded",
   "input": "one elevated-view crowd photo",
   "minImages": 1,
   "maxImages": 1,
@@ -29,7 +29,46 @@ const project: Project = {
       "label": "CNN density map",
       "summary": "Lightweight density regression"
     }
-  ]
+  ],
+  "options": [
+    {
+      "key": "head_px",
+      "label": "Head size in the photo",
+      "choices": [
+        {
+          "value": "13",
+          "label": "Small (~13 px, high camera)"
+        },
+        {
+          "value": "20",
+          "label": "Medium (~20 px)"
+        },
+        {
+          "value": "30",
+          "label": "Large (~30 px, low camera)"
+        }
+      ]
+    },
+    {
+      "key": "px_per_m",
+      "label": "Ground scale",
+      "choices": [
+        {
+          "value": "50",
+          "label": "50 px per metre"
+        },
+        {
+          "value": "25",
+          "label": "25 px per metre (wide view)"
+        },
+        {
+          "value": "100",
+          "label": "100 px per metre (close view)"
+        }
+      ]
+    }
+  ],
+  "samples": ["/samples/crowd-density/zones.jpg", "/samples/crowd-density/heatmap.jpg", "/samples/crowd-density/heads.jpg"]
 };
 
 export default project;
