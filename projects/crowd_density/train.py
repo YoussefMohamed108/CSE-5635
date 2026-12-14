@@ -208,7 +208,7 @@ def train_cnn(args) -> None:
     torch.onnx.export(
         Exported(net).eval().cpu(), torch.zeros(1, 3, 512, 768), str(out),
         input_names=["input"], output_names=["density"],
-        dynamic_axes={"input": {2: "h", 3: "w"}, "density": {2: "h8", 3: "w8"}}, opset_version=17,
+        dynamic_axes={"input": {2: "h", 3: "w"}, "density": {2: "h8", 3: "w8"}}, opset_version=18, external_data=False,  # one self-contained .onnx file
     )
     print(f"exported {out} ({out.stat().st_size / 1e6:.1f} MB)")
 

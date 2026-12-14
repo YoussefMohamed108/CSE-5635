@@ -131,7 +131,7 @@ def train_cnn(args: argparse.Namespace) -> None:
     torch.onnx.export(
         net, torch.zeros(1, 3, CNN_SIZE, CNN_SIZE), str(out),
         input_names=["input"], output_names=["logits"],
-        dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}}, opset_version=17,
+        dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}}, opset_version=18, external_data=False,  # one self-contained .onnx file
     )
     out.with_name("vehicle_classes.json").write_text(json.dumps(classes))
     print(f"exported {out} ({out.stat().st_size / 1e6:.1f} MB) and vehicle_classes.json")
