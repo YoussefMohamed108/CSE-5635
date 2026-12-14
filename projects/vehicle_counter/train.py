@@ -1,34 +1,117 @@
 """Training for the vehicle crop classifier (the ``cnn`` variant).
 
-Step 1, on your PC: cut every moving blob out of your own junction videos, ready to sort by hand.
+Default data: the public **MIO-TCD classification** subset on Kaggle
+(https://www.kaggle.com/datasets/yash88600/miotcd-dataset-50000-imagesclassification), 50,000 crops of
+vehicles cut out of real traffic-surveillance cameras, the same kind of picture our MOG2 blobs give.
+Its 11 classes are merged into the 5 this project uses (``CLASS_MAP``):
 
-    python -m projects.vehicle_counter.train crops --video cairo1.mp4 --out data/vehicle_crops/unsorted --every 5
+    motorbike  <- motorcycle
+    car        <- car, pickup_truck
+    van        <- work_van                     (the closest thing to a Cairo microbus)
+    bus_truck  <- bus, single_unit_truck, articulated_truck      (shown as "bus/truck")
+    other      <- background, pedestrian, bicycle, non-motorized_vehicle
+                  (lets the CNN reject MOG2 blobs that are not motor vehicles; they are not counted)
 
-    Then drag the crops into one folder per class, e.g.
-        data/vehicle_crops/train/{car,microbus,bus,truck,motorbike,tuktuk}/  (≈80% of them)
-        data/vehicle_crops/valid/{same classes}/                               (≈20%)
-    A few hundred crops are enough for transfer learning. Zip the folder and upload it to Kaggle as a
-    private dataset (images of public roads; keep it private if plates or faces are readable).
+Step 1, ``prepare``: find the class folders inside the Kaggle input, merge them, cap each class and
+split 85/15 into train/ and valid/ (symlinks, nothing is copied):
 
-Step 2, on Kaggle (GPU): notebooks/kaggle_vehicle_cnn.ipynb runs
+    python -m projects.vehicle_counter.train prepare --src /kaggle/input --out /kaggle/working/vehicle_crops
 
-    python -m projects.vehicle_counter.train cnn --data /kaggle/input/<your-dataset> --epochs 15
+Any dataset laid out as one folder per class works (e.g. "Vehicle Type Recognition" with Bus/Car/
+motorcycle/Truck); folder names not in ``CLASS_MAP`` are skipped and listed.
+
+Step 2, ``cnn`` (Kaggle GPU, notebooks/kaggle_vehicle_cnn.ipynb):
+
+    python -m projects.vehicle_counter.train cnn --data /kaggle/working/vehicle_crops --epochs 12
 
 which writes models/vehicle_cnn.onnx and models/vehicle_classes.json.
 Export contract: input "input" float32 [N, 3, 96, 96] RGB ImageNet-normalised; output "logits" [N, C]
 in the order of vehicle_classes.json.
+
+Optional, own footage: ``crops`` cuts every moving blob out of a junction video so you can sort the
+crops by hand into the same train/<class>/ and valid/<class>/ layout and fine-tune on your camera:
+
+    python -m projects.vehicle_counter.train crops --video cairo1.mp4 --out data/vehicle_crops/unsorted --every 5
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import random
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 from .core import CNN_MODEL, CNN_SIZE, DEFAULT_PARAMS, clean_mask, find_blobs, make_subtractor
+
+
+# dataset folder name (lower case, spaces/hyphens -> "_") -> class used by this project
+CLASS_MAP = {
+    "motorcycle": "motorbike", "motorcycles": "motorbike", "motorbike": "motorbike", "motorbikes": "motorbike",
+    "car": "car", "cars": "car", "pickup_truck": "car", "sedan": "car", "suv": "car", "taxi": "car",
+    "work_van": "van", "van": "van", "minibus": "van", "microbus": "van",
+    "bus": "bus_truck", "buses": "bus_truck", "truck": "bus_truck", "trucks": "bus_truck",
+    "single_unit_truck": "bus_truck", "articulated_truck": "bus_truck", "heavy_truck": "bus_truck",
+    "background": "other", "pedestrian": "other", "bicycle": "other", "non_motorized_vehicle": "other",
+}
+# ImageFolder classes are folder names, and "/" cannot be in one: rename for the app on export
+DISPLAY_NAME = {"bus_truck": "bus/truck"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".bmp"}
+
+
+def _key(name: str) -> str:
+    return name.strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def find_class_root(src: Path) -> list[Path]:
+    """Every folder under ``src`` whose sub-folders are mostly known class names (e.g. train/, or the
+    dataset root). Test folders without labels have no class sub-folders, so they are never picked."""
+    roots = []
+    for dirpath, dirnames, _ in os.walk(src, followlinks=True):
+        known = [d for d in dirnames if _key(d) in CLASS_MAP]
+        if len(known) >= 2 and len(known) >= len(dirnames) / 2:
+            roots.append(Path(dirpath))
+            dirnames[:] = []  # do not descend into the class folders themselves
+    return roots
+
+
+def prepare_dataset(src: Path, out: Path, per_class: int = 3000, valid_frac: float = 0.15, seed: int = 0) -> dict:
+    """Merge the dataset's class folders into CLASS_MAP classes, cap, split, and symlink into out/."""
+    roots = find_class_root(src)
+    if not roots:
+        raise SystemExit(f"no folder of class sub-folders found under {src}")
+    files: dict[str, list[Path]] = {}
+    skipped = set()
+    for root in roots:
+        for d in sorted(p for p in root.iterdir() if p.is_dir()):
+            cls = CLASS_MAP.get(_key(d.name))
+            if cls is None:
+                skipped.add(d.name)
+                continue
+            files.setdefault(cls, []).extend(p for p in d.rglob("*") if p.suffix.lower() in IMAGE_EXT)
+    rng = random.Random(seed)
+    summary = {}
+    for cls, paths in sorted(files.items()):
+        paths = sorted(set(paths))
+        rng.shuffle(paths)
+        paths = paths[:per_class]  # MIO-TCD is ~50% cars: capping keeps training short and balanced
+        n_valid = max(1, int(len(paths) * valid_frac))
+        for split, part in (("valid", paths[:n_valid]), ("train", paths[n_valid:])):
+            d = out / split / cls
+            d.mkdir(parents=True, exist_ok=True)
+            for k, p in enumerate(part):
+                link = d / f"{k:05d}{p.suffix.lower()}"
+                if not link.exists():
+                    link.symlink_to(p.resolve())
+        summary[cls] = {"train": len(paths) - n_valid, "valid": n_valid}
+    print("class roots:", [str(r) for r in roots])
+    if skipped:
+        print("skipped folders (not in CLASS_MAP):", sorted(skipped))
+    print("prepared:", summary)
+    return summary
 
 
 def extract_crops(video: str, out: Path, every: int = 5, warmup: int = 50, margin: float = 0.1) -> int:
@@ -85,8 +168,8 @@ def train_cnn(args: argparse.Namespace) -> None:
     counts = np.bincount([t for _, t in train_ds.samples], minlength=len(classes))
     weights = torch.tensor(1.0 / np.maximum(counts, 1), dtype=torch.double)[[t for _, t in train_ds.samples]]
     sampler = torch.utils.data.WeightedRandomSampler(weights, len(train_ds))
-    train_dl = torch.utils.data.DataLoader(train_ds, batch_size=args.batch, sampler=sampler, num_workers=2)
-    valid_dl = torch.utils.data.DataLoader(valid_ds, batch_size=args.batch, num_workers=2)
+    train_dl = torch.utils.data.DataLoader(train_ds, batch_size=args.batch, sampler=sampler, num_workers=4)
+    valid_dl = torch.utils.data.DataLoader(valid_ds, batch_size=args.batch, num_workers=4)
 
     net = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.DEFAULT)
     net.classifier[3] = nn.Linear(net.classifier[3].in_features, len(classes))
@@ -133,25 +216,31 @@ def train_cnn(args: argparse.Namespace) -> None:
         input_names=["input"], output_names=["logits"],
         dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}}, opset_version=18, external_data=False,  # one self-contained .onnx file
     )
-    out.with_name("vehicle_classes.json").write_text(json.dumps(classes))
+    out.with_name("vehicle_classes.json").write_text(json.dumps([DISPLAY_NAME.get(c, c) for c in classes]))
     print(f"exported {out} ({out.stat().st_size / 1e6:.1f} MB) and vehicle_classes.json")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("prepare", help="merge a public dataset's class folders into train/ and valid/")
+    p.add_argument("--src", required=True, help="dataset root, e.g. /kaggle/input")
+    p.add_argument("--out", required=True)
+    p.add_argument("--per-class", type=int, default=3000, help="cap per merged class")
     c = sub.add_parser("crops", help="cut blob crops out of a video for hand labelling")
     c.add_argument("--video", required=True)
     c.add_argument("--out", required=True)
     c.add_argument("--every", type=int, default=5, help="use every Nth frame (avoid near-duplicates)")
     t = sub.add_parser("cnn", help="fine-tune MobileNetV3-Small on labelled crops and export ONNX")
     t.add_argument("--data", required=True, help="folder with train/<class>/ and valid/<class>/")
-    t.add_argument("--epochs", type=int, default=15)
+    t.add_argument("--epochs", type=int, default=12)
     t.add_argument("--batch", type=int, default=32)
     t.add_argument("--lr", type=float, default=1e-3)
     t.add_argument("--out", default=None)
     args = ap.parse_args()
-    if args.cmd == "crops":
+    if args.cmd == "prepare":
+        prepare_dataset(Path(args.src), Path(args.out), args.per_class)
+    elif args.cmd == "crops":
         print(f"saved {extract_crops(args.video, Path(args.out), args.every)} crops to {args.out}")
     else:
         train_cnn(args)

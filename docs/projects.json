@@ -491,7 +491,7 @@
   "what": "Detects, counts and classifies vehicles at a junction from one fixed camera.",
   "pipeline": "MOG2 background subtraction + morphology → blob detection → CNN crop classifier → line-crossing counter",
   "metric": "Count error vs hand count per clip, classifier accuracy",
-  "data": "Self-captured or public traffic footage; a few hundred labelled crops",
+  "data": "Public MIO-TCD traffic-camera crops (Kaggle) for the CNN; synthetic junction frames for the demo",
   "stretch": "Speed estimate from calibrated geometry",
   "variants": [
    {

@@ -41,14 +41,18 @@ Pick a variation with `--variant` on the CLI or the **Variation** dropdown on th
 | Key | Variation | What changes | Result on the synthetic junction |
 |-----|-----------|--------------|--------------------------------|
 | `mog2` | MOG2 + size rule (baseline) | Class from blob area only | 5/5 correct; crossings exact |
-| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on my own labelled crops | _TODO after Kaggle run_ (falls back to the size rule with a note until `vehicle_cnn.onnx` exists) |
+| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on public MIO-TCD traffic-camera crops (motorbike / car / van / bus-truck / other; "other" blobs are not counted) | _TODO after Kaggle run_ (falls back to the size rule with a note until `vehicle_cnn.onnx` exists) |
 | `speed` | Speed estimate | Matches blobs between frames, converts displacement to km/h with a calibrated scale | Mean 56.6 km/h vs 56.7 true; max 72.0 vs 72.0 |
 
 **Discussion.** The size rule needs no training and is right whenever vehicle size is what separates the classes,
 which holds for a fixed overhead camera. It breaks in exactly the Cairo cases that matter: a microbus and a large
 SUV have the same footprint, two motorbikes riding side by side merge into one "car", and anything far from the
 camera looks small. The CNN looks at appearance (windows, shape, colour) instead of area, so it can separate
-microbus from car and spot tuk-tuks, but it needs a few hundred hand-labelled crops from the same camera and it
+a van or microbus from a car, and its extra "other" class throws away blobs that are not motor vehicles
+(pedestrians, bicycles, shadows that survived the mask), which the size rule would count as motorbikes. It is
+trained on MIO-TCD, 50,000 crops from North American traffic cameras, so it has never seen a Cairo microbus or a
+tuk-tuk: "van" is the closest class, and a tuk-tuk will most likely come out as motorbike or car. Fine-tuning on a few
+hundred crops from the target camera (`train.py crops`) would fix that. It also
 still inherits MOG2's segmentation errors: if two vehicles are one blob, the crop is wrong before the CNN sees it.
 The speed variant reuses the same tracking and adds the one thing a count cannot give: whether traffic is
 flowing. Its accuracy depends entirely on calibration. One metres-per-pixel number is only valid for a top-down
@@ -59,8 +63,14 @@ turn speed on only for cameras that have been calibrated.
 ## Data
 - **Bundled:** `synthetic.py` draws a top-down 4-lane road with five vehicles of known class, position and speed;
   `samples/1.jpg`–`3.jpg` are three frames 4 video frames apart (use `--gap 4`).
-- **Real:** my own junction videos (not committed: `*.mp4` is git-ignored), cut into crops with `train.py crops` and
-  labelled by hand for the CNN.
+- **CNN training data:** [MIO-TCD dataset: Vehicle classification](https://www.kaggle.com/datasets/yash88600/miotcd-dataset-50000-imagesclassification)
+  on Kaggle, a 50,000-image subset of the MIO-TCD benchmark (Luo et al., IEEE TIP 2018): crops of vehicles cut out
+  of real traffic-surveillance cameras, which is what our MOG2 blobs look like. Its 11 classes are merged into 5
+  (`CLASS_MAP` in `train.py`): motorbike ← motorcycle; car ← car, pickup truck; van ← work van; bus/truck ← bus,
+  single-unit and articulated truck; other ← background, pedestrian, bicycle, non-motorised vehicle. Capped at
+  3,000 crops per class and split 85/15.
+- **Optional own footage:** `train.py crops` cuts every blob out of a junction video (`*.mp4` is git-ignored) so the
+  crops can be sorted by hand into the same folder layout to fine-tune on one camera.
 
 ## How to run
 ```bash
@@ -70,7 +80,7 @@ pip install -r projects/vehicle_counter/requirements.txt
 python -m projects.vehicle_counter.main projects/vehicle_counter/samples/1.jpg projects/vehicle_counter/samples/2.jpg projects/vehicle_counter/samples/3.jpg --variant speed --gap 4
 python -m projects.vehicle_counter.main my_junction.mp4 --line 0.6 --mpp 0.04     # whole video
 ```
-Train the CNN with [`notebooks/kaggle_vehicle_cnn.ipynb`](notebooks/kaggle_vehicle_cnn.ipynb) and put the outputs in
+Train the CNN with [`notebooks/kaggle_vehicle_cnn.ipynb`](notebooks/kaggle_vehicle_cnn.ipynb) (add the MIO-TCD dataset as input, GPU on, Run all) and put the outputs in
 [`models/`](models/README.md). Tests: `pytest projects/vehicle_counter`.
 
 ## What I learned
