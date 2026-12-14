@@ -244,6 +244,13 @@ def run(images: list[np.ndarray], params: dict[str, Any] | None = None) -> CVRes
     params = {**DEFAULT_PARAMS, **(params or {})}
     if params["variant"] not in VARIANTS:
         raise ValueError(f"variant must be one of {VARIANTS}")
+    # the website sends dropdown values as strings: convert numbers back to the default's type
+    for key, default in DEFAULT_PARAMS.items():
+        if isinstance(default, (int, float)) and not isinstance(default, bool):
+            try:
+                params[key] = type(default)(float(params[key]))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{key} must be a number") from exc
     img = images[0]
     cnn_path = Path(params.get("cnn_model", CNN_MODEL))
     fft_path = Path(params.get("fft_weights", FFT_WEIGHTS))
