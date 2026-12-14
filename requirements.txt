@@ -1,0 +1,7 @@
+# Shared runtime for the backend and every classical project.
+# Each project also has its own requirements.txt (the guide asks for one per project).
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+fastapi==0.168.0
+uvicorn==0.56.0
+python-multipart==0.0.34
