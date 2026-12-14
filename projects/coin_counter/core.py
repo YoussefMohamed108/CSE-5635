@@ -258,7 +258,7 @@ def run(images: list[np.ndarray], params: dict[str, Any] | None = None) -> CVRes
     else:
         circles = hough_circles(img, px_per_mm, exclude)
 
-    calibration = f"reference card ({params['card_mm']:.0f} mm)"
+    calibration = f"reference card ({float(params['card_mm']):g} mm)"
     if px_per_mm is None:
         # No card: assume the biggest coin is a 1 EGP (25 mm). Only right if one is in the photo.
         if len(circles) == 0:
