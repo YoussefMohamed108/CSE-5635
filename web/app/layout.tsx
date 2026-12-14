@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "Computer Vision Portfolio · CSE5635", template: "%s · CV Portfolio" },
-  description: "Ten computer-vision projects from CSE381/CSE5635, each runnable in the browser.",
+  description: "All 18 computer-vision catalog projects from CSE381/CSE5635, with variations, runnable in the browser.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

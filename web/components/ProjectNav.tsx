@@ -23,7 +23,7 @@ export function ProjectNav() {
                 }`}
               >
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot[p.status]}`} />
-                <span className="w-5 tabular-nums text-zinc-500">{String(p.n).padStart(2, "0")}</span>
+                <span className="w-5 tabular-nums text-zinc-500">{String(p.catalog).padStart(2, "0")}</span>
                 <span className="truncate">{p.title}</span>
                 {p.tier === 3 && <span className="ml-auto rounded bg-violet-500/20 px-1.5 text-[10px] text-violet-300">T3</span>}
               </Link>
