@@ -43,7 +43,11 @@ CNN_CLASSES = MODELS_DIR / "vehicle_classes.json"
 CNN_SIZE = 96
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], np.float32)
-CLASS_COLOURS = {"motorbike": (255, 160, 0), "car": (0, 200, 0), "bus/truck": (0, 140, 255)}
+CLASS_COLOURS = {"motorbike": (255, 160, 0), "car": (0, 200, 0), "van": (200, 0, 200), "bus/truck": (0, 140, 255),
+                 "other": (128, 128, 128)}
+# The CNN (trained on MIO-TCD, see train.py) has an "other" class for blobs that are not motor vehicles:
+# pedestrians, bicycles, carts and empty road that MOG2 mistook for foreground. Those are drawn but not counted.
+NOT_COUNTED = {"other"}
 
 
 # --------------------------------------------------------------------------- 1. background + foreground
@@ -286,13 +290,19 @@ def run(images: list[np.ndarray], params: dict[str, Any] | None = None) -> CVRes
                     b["label"] = f"{b['cls']} {b['speed_kmh']:.0f} km/h"
 
     counts: dict[str, int] = {}
+    rejected = 0
     for b in blobs:
+        if b["cls"] in NOT_COUNTED:
+            rejected += 1
+            continue
         counts[b["cls"]] = counts.get(b["cls"], 0) + 1
+    if rejected:
+        notes.append(f"{rejected} blob(s) classed as not a vehicle by the CNN were not counted.")
     metrics: dict[str, Any] = {
         "variant": params["variant"],
         "frames": len(images),
         "background": bg_method,
-        "vehicles_in_last_frame": len(blobs),
+        "vehicles_in_last_frame": len(blobs) - rejected,
         "by_class": counts,
         "line_crossings": crossings,
         "classifier": classifier,
@@ -305,7 +315,7 @@ def run(images: list[np.ndarray], params: dict[str, Any] | None = None) -> CVRes
             metrics["max_speed_kmh"] = round(float(np.max(speeds)), 1)
             metrics["calibration"] = f"{params['metres_per_px']} m/px, {params['fps']} fps, gap {params['frame_gap']}"
 
-    header = f"{len(blobs)} vehicles | " + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items()))
+    header = f"{len(blobs) - rejected} vehicles | " + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items()))
     if len(images) > 1:
         header += f" | crossed line: {crossings['down'] + crossings['up']}"
     return CVResult(
@@ -352,7 +362,7 @@ def count_video(frames: Iterable[np.ndarray], params: dict[str, Any] | None = No
         for i, j in pairs:
             t = tracks[i]
             d = crossed(t["blob"]["centroid"][1], blobs[j]["centroid"][1], line_y)
-            if d and not t["counted"]:
+            if d and not t["counted"] and t["cls"] not in NOT_COUNTED:
                 t["counted"] = True
                 counts["down" if d > 0 else "up"] += 1
                 by_class[t["cls"]] = by_class.get(t["cls"], 0) + 1

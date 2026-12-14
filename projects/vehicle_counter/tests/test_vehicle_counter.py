@@ -123,3 +123,49 @@ def test_website_string_params_are_converted():
     imgs, _ = frames(3, gap=GAP)
     m = run(imgs, {"variant": "speed", "frame_gap": "4", "line_frac": "0.5"}).metrics
     assert m["mean_speed_kmh"] == pytest.approx(56.7, rel=0.05)
+
+
+def test_cnn_other_class_is_not_counted(tmp_path):
+    onnx = pytest.importorskip("onnx")
+    from onnx import TensorProto, helper
+
+    # a fake CNN that always answers "other" (not a motor vehicle): blobs are drawn but not counted
+    W = np.zeros((3, 2), np.float32)
+    B = np.array([0.0, 5.0], np.float32)
+    graph = helper.make_graph(
+        [helper.make_node("GlobalAveragePool", ["input"], ["p"]), helper.make_node("Flatten", ["p"], ["f"]),
+         helper.make_node("Gemm", ["f", "W", "B"], ["logits"])],
+        "tiny",
+        [helper.make_tensor_value_info("input", TensorProto.FLOAT, ["N", 3, 96, 96])],
+        [helper.make_tensor_value_info("logits", TensorProto.FLOAT, ["N", 2])],
+        [helper.make_tensor("W", TensorProto.FLOAT, W.shape, W.ravel()), helper.make_tensor("B", TensorProto.FLOAT, B.shape, B)],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
+    model.ir_version = 8
+    path = tmp_path / "vehicle_cnn.onnx"
+    onnx.save(model, str(path))
+    (tmp_path / "vehicle_classes.json").write_text('["car", "other"]')
+    imgs, _ = frames(3, gap=GAP)
+    result = run(imgs, {"variant": "cnn", "cnn_model": str(path)})
+    assert result.metrics["by_class"] == {} and result.metrics["vehicles_in_last_frame"] == 0
+    assert "not a vehicle" in result.notes
+
+
+def test_prepare_merges_public_dataset_classes(tmp_path):
+    from projects.vehicle_counter.train import prepare_dataset
+
+    # MIO-TCD-like layout: train/<11 classes>/ plus an unlabelled test/ folder
+    src = tmp_path / "input" / "MIO-TCD" / "train"
+    names = {"car": 6, "pickup_truck": 4, "work_van": 5, "bus": 3, "articulated_truck": 3, "motorcycle": 5,
+             "pedestrian": 2, "background": 3, "weird_class": 2}
+    for name, n in names.items():
+        (src / name).mkdir(parents=True)
+        for k in range(n):
+            cv2.imwrite(str(src / name / f"{k}.jpg"), np.zeros((8, 8, 3), np.uint8))
+    (tmp_path / "input" / "MIO-TCD" / "test").mkdir()
+    out = tmp_path / "crops"
+    summary = prepare_dataset(tmp_path / "input", out, per_class=8, valid_frac=0.25)
+    assert set(summary) == {"car", "van", "bus_truck", "motorbike", "other"}
+    assert summary["car"] == {"train": 6, "valid": 2}  # 10 merged, capped at 8
+    assert summary["bus_truck"]["train"] + summary["bus_truck"]["valid"] == 6
+    assert len(list((out / "valid" / "van").iterdir())) == 1

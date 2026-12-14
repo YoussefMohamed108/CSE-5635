@@ -337,14 +337,18 @@ Tier 3 · Advanced · [project folder](../projects/vehicle_counter) · [live dem
 | Key | Variation | What changes | Result on the synthetic junction |
 |-----|-----------|--------------|--------------------------------|
 | `mog2` | MOG2 + size rule (baseline) | Class from blob area only | 5/5 correct; crossings exact |
-| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on my own labelled crops | _TODO after Kaggle run_ (falls back to the size rule with a note until `vehicle_cnn.onnx` exists) |
+| `cnn` | CNN classifier | Each blob crop is labelled by a MobileNetV3 trained on public MIO-TCD traffic-camera crops (motorbike / car / van / bus-truck / other; "other" blobs are not counted) | _TODO after Kaggle run_ (falls back to the size rule with a note until `vehicle_cnn.onnx` exists) |
 | `speed` | Speed estimate | Matches blobs between frames, converts displacement to km/h with a calibrated scale | Mean 56.6 km/h vs 56.7 true; max 72.0 vs 72.0 |
 
 **Discussion.** The size rule needs no training and is right whenever vehicle size is what separates the classes,
 which holds for a fixed overhead camera. It breaks in exactly the Cairo cases that matter: a microbus and a large
 SUV have the same footprint, two motorbikes riding side by side merge into one "car", and anything far from the
 camera looks small. The CNN looks at appearance (windows, shape, colour) instead of area, so it can separate
-microbus from car and spot tuk-tuks, but it needs a few hundred hand-labelled crops from the same camera and it
+a van or microbus from a car, and its extra "other" class throws away blobs that are not motor vehicles
+(pedestrians, bicycles, shadows that survived the mask), which the size rule would count as motorbikes. It is
+trained on MIO-TCD, 50,000 crops from North American traffic cameras, so it has never seen a Cairo microbus or a
+tuk-tuk: "van" is the closest class, and a tuk-tuk will most likely come out as motorbike or car. Fine-tuning on a few
+hundred crops from the target camera (`train.py crops`) would fix that. It also
 still inherits MOG2's segmentation errors: if two vehicles are one blob, the crop is wrong before the CNN sees it.
 The speed variant reuses the same tracking and adds the one thing a count cannot give: whether traffic is
 flowing. Its accuracy depends entirely on calibration. One metres-per-pixel number is only valid for a top-down
