@@ -7,9 +7,9 @@ const project: Project = {
   "folder": "leaf_disease_classifier",
   "title": "Crop Leaf-Disease Classifier",
   "tier": 3,
-  "status": "planned",
+  "status": "live",
   "what": "Diagnoses common crop leaf diseases from a phone photo, comparing a classical baseline with a transfer-learned CNN.",
-  "pipeline": "classical colour/texture features + kNN baseline → MobileNetV2 frozen backbone + new head → export to ONNX",
+  "pipeline": "Segment leaf (Otsu on saturation) → colour/LBP features → kNN baseline · MobileNetV2 (frozen + new head) → ONNX · lesion segmentation for severity",
   "input": "one phone photo of a crop leaf",
   "minImages": 1,
   "maxImages": 1,
@@ -17,19 +17,20 @@ const project: Project = {
     {
       "key": "knn",
       "label": "Colour/texture kNN (baseline)",
-      "summary": "Hand-crafted features + kNN"
+      "summary": "36 hand-crafted colour + LBP texture features, distance-weighted kNN"
     },
     {
       "key": "cnn",
       "label": "MobileNetV2",
-      "summary": "Transfer-learned CNN"
+      "summary": "Transfer-learned CNN on PlantVillage, run with onnxruntime (falls back to kNN until trained)"
     },
     {
       "key": "severity",
       "label": "Lesion severity",
-      "summary": "Segments lesions and reports % of leaf affected"
+      "summary": "No classifier: segments lesions and yellowing, reports % of the leaf affected and a 0–4 grade"
     }
-  ]
+  ],
+  "samples": ["/samples/leaf-disease-classifier/knn-prediction.jpg", "/samples/leaf-disease-classifier/severity-overlay.jpg"]
 };
 
 export default project;
