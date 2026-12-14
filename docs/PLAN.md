@@ -22,10 +22,9 @@ demoed from a single upload (no live video or webcam needed on the website).
 | 07 | Desert HDR Fusion | #10 | 2 | M2 (light / ISP) | 3–5 bracketed photos | 3 days |
 | 08 | Photogrammetric Produce Sizer | #8 | 2 | M2 (camera calibration lab) | 1 photo + reference card | 4 days |
 | 09 | Smart Parking Occupancy | #7 | 2 | M4 (background subtraction) | 1 car-park frame | 4–5 days |
-| 10 | **Crop Leaf-Disease Classifier** ⭐ | #13 | **3** | M3 (CNN + transfer learning) | 1 leaf photo | 2–3 weeks |
+| 10 | **Crop Leaf-Disease Classifier** ⭐ | #13 | **3** | M3 (CNN + transfer learning) | 1 leaf photo | ~3 days at trimmed scope |
 
-Effort assumes the lab code already exists and you work part-time. The catalog's own estimates are in weeks
-because they include data collection and a 2–3 person team.
+Effort is for the core pipeline with your lab code as the starting point. Section 5 fits it into the 20 December deadline.
 
 ### Why these and not the others
 - **Demoable from an upload.** Each one runs on one image or a small set, which fits a web page and Vercel's
@@ -124,11 +123,7 @@ CSE-5635/
 └─ .github/workflows/ci.yml  pytest + web lint/build on every push and PR
 ```
 
-**Monorepo note:** the guide describes one repo per milestone. This repo keeps every project in its own
-self-contained folder (own README, requirements, runnable entry point), and the root README links to each,
-which is what Milestone 1 itself asks for ("ONE repository … one clean top-level README that links to
-each"). If your instructor wants separate repos per milestone, each folder can be split out with
-`git subtree split` without changing any code. Worth a one-line check with the TA.
+**One repo is confirmed OK by the TA**, as long as it reads as one coordinated portfolio (see section 5a). Each project folder is still self-contained (own README, requirements, runnable entry point), and the root README links to each, as Milestone 1 asks.
 
 ## 4. How to build each project (same 6 steps every time)
 1. Port the matching lab code into `projects/<name>/core.py` → `run(images, params) -> CVResult`.
@@ -140,20 +135,32 @@ each"). If your instructor wants separate repos per milestone, each folder can b
 6. In `web/lib/projects.ts` set `status: "live"`, add any dropdown `options`, and save 2–3 outputs to
    `web/public/samples/<slug>/` for the offline fallback. Open a PR, check the Vercel preview, merge.
 
-## 5. Build order
+## 5. Schedule: solo, due Sunday 20 December 2026
 
-| Phase | What | Output |
-|-------|------|--------|
-| 0 | Scaffold (this PR): structure, backend, switcher site, project 01 working | merged PR |
-| 1 | Go live: deploy `web/` on Vercel, start backend + ngrok on your PC, test project 01 end to end | public URL |
-| 2 | Quick wins from Milestone 1 labs: 04 Coin Counter → 02 Lane Detector → 05 Bubble-Sheet Grader | 4 live projects |
-| 3 | Camera & image pipeline (Milestone 2): 06 ISP → 03 Panorama → 07 HDR → 08 Produce Sizer | 8 live |
-| 4 | Start **10 Leaf-Disease** early: download PlantVillage, build the kNN baseline while phases 2–3 run; train MobileNetV2 on your PC GPU or a free Kaggle/Colab GPU; export ONNX; browser inference | flagship live |
-| 5 | 09 Parking Occupancy (Milestone 4) | 10 live |
-| 6 | Polish: demo GIFs, result lines, root README table, LinkedIn post per milestone | portfolio done |
+The TA reviews the repo after 20 December, so everything below fits in 7 days. To make that work:
+- **Shoot all your photos in one session** on day 1 or 2: documents, coins, 10 filled bubble sheets,
+  a 3-photo panorama series, 2 HDR brackets, produce next to a card, and a few car-park frames.
+- **Skip stretch goals.** Each project gets its core pipeline, one metric on 10–20 of your photos, and a README.
+- **Train the leaf model on a subset** (the PlantVillage tomato classes) on a free Kaggle GPU, for 3–5 epochs.
 
-Do phase 4 in parallel with 2–3: dataset download and training are the long pole, and the classical
-baseline only needs the data.
+| Day | Projects | Leaf-disease track (runs alongside) |
+|-----|----------|-------------------------------------|
+| Mon 14 | Merge PR #1, deploy on Vercel, start backend + ngrok; 01 Scanner tested on your photos | Download PlantVillage, open a Kaggle notebook |
+| Tue 15 | 04 Coin Counter, 02 Lane Detector | kNN colour/texture baseline; start MobileNetV2 training |
+| Wed 16 | 05 Bubble-Sheet Grader, 06 ISP Demo | Export ONNX, wire it into the site |
+| Thu 17 | 03 Panorama, 07 HDR Fusion | Confusion matrix + accuracy vs baseline in the README |
+| Fri 18 | 08 Produce Sizer, 09 Parking Occupancy | |
+| Sat 19 | Polish: GIFs, result lines, sample outputs, check every page on the live site | |
+| Sun 20 | Buffer, test from a clean clone, tag release `v1.0` | |
+
+## 5a. Making it look coordinated (one repo, one portfolio)
+- Every project README uses the same template and header line (already in place).
+- One branch + PR per project (`project/04-coin-counter`), commit messages prefixed with the project
+  (`coin_counter: add HoughCircles detection`), so the history reads as a planned build.
+- The root README table links every project, its live page and its one-line result; add a thumbnail
+  per project on Saturday.
+- Same metric style everywhere ("X on N of my photos"), same sample-output folder, same CLI flags.
+- Finish with a `v1.0` GitHub release whose notes list all ten projects.
 
 ## 6. How this meets the portfolio guide
 
@@ -178,6 +185,7 @@ baseline only needs the data.
 - **Big uploads:** the browser downsizes to 1600 px JPEG before upload, well under Vercel's 4.5 MB limit.
 - **Model size in git:** keep the ONNX file under ~15 MB or use Git LFS; never commit datasets.
 
-## 8. Open questions for you
-- Deadlines: when are the milestone due dates and demo day? I'll turn the phases into dated milestones.
-- Team: is the Tier 3 capstone solo or a 2–3 person team? It changes how much of project 10 you own.
+## 8. Decisions
+- Deadline: 20 December 2026, then the TA reviews the repo.
+- Solo project, including the Tier 3 capstone.
+- One repo for everything is accepted, as long as it looks coordinated (section 5a).
