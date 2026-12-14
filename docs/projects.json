@@ -1,62 +1,578 @@
 [
- {"n":1,"slug":"document_scanner","web":"document-scanner","title":"Document & ID Scanner","cat":1,"tier":1,"min":1,"max":1,"input":"one photo of a page or ID card taken at an angle",
-  "what":"Turns an angled phone photo of a page or ID card into a flat, rectified scan (the CamScanner problem).",
-  "pipeline":"Canny edges → largest 4-corner contour → homography → warpPerspective → adaptive threshold",
-  "metric":"Corner detection success rate on your test set (e.g. 46/50 photos auto-detected)",
-  "data":"30–50 self-captured photos of documents at varied angles and lighting",
-  "stretch":"Hough-line corner fallback; batch a folder into a searchable PDF"},
- {"n":2,"slug":"lane_detector","web":"lane-detector","title":"Ring-Road Lane Detector","cat":2,"tier":1,"min":1,"max":1,"input":"one dashcam frame (full video runs from the CLI)",
-  "what":"Classical, explainable lane-marking detector for dashcam footage that a regulator could audit line by line.",
-  "pipeline":"grayscale+blur → Canny → trapezoid ROI → HoughLinesP → slope-based left/right split → temporal smoothing (video)",
-  "metric":"Frames with both lanes found (e.g. 92% day / 71% night)",
-  "data":"Own dashcam clips or a public lane-detection dataset from Kaggle",
-  "stretch":"Lane-departure warning from distance to lane centre; day vs night robustness table"},
- {"n":3,"slug":"panorama_stitcher","web":"panorama-stitcher","title":"Campus Panorama Stitcher","cat":3,"tier":1,"min":2,"max":6,"input":"2–6 overlapping photos (~40% overlap), left to right",
-  "what":"Stitches several overlapping photos of a landmark or the MSA campus into one wide panorama.",
-  "pipeline":"SIFT detect+match → ratio test → RANSAC homography → inverse warping → feather blending (3+ images)",
-  "metric":"RANSAC inlier ratio per pair (e.g. 142/158 = 89.9%)",
-  "data":"Self-captured photo series with ~40% overlap",
-  "stretch":"Automatic pairwise ordering for N unordered images"},
- {"n":4,"slug":"coin_counter","web":"coin-counter","title":"Egyptian Coin Counter","cat":4,"tier":1,"min":1,"max":1,"input":"one overhead photo of coins on a plain background with a reference object",
-  "what":"Counts scattered Egyptian coins from one overhead photo, sorts them by denomination and totals their value.",
-  "pipeline":"Gaussian blur → HoughCircles → radius binning calibrated on an in-frame reference → total value",
-  "metric":"Total-value accuracy over your test photos (e.g. 18/20 exact)",
-  "data":"Self-captured coin photos, varied counts and arrangements",
-  "stretch":"Colour/texture check to separate similar-sized coins"},
- {"n":5,"slug":"bubble_sheet_grader","web":"bubble-sheet-grader","title":"Bubble-Sheet Exam Grader","cat":5,"tier":1,"min":1,"max":1,"input":"one photo of a filled bubble sheet (template in samples/)",
-  "what":"Grades photographed multiple-choice bubble sheets against an answer key, with per-question item analysis.",
-  "pipeline":"4 corner markers → homography rectify → adaptive threshold → bubble contours → fill ratio → score vs key",
-  "metric":"Per-bubble read accuracy over 10–20 volunteer sheets (e.g. 99.4%)",
-  "data":"Your own printed template, filled by volunteers",
-  "stretch":"Flag ambiguous / double marks for manual review"},
- {"n":6,"slug":"isp_demo","web":"isp-demo","title":"Build-Your-Own ISP","cat":11,"tier":2,"min":1,"max":1,"input":"a RAW-like or simulated Bayer image (samples bundled)",
-  "what":"Interactive camera image-signal-processor: watch black level, demosaic, white balance and gamma applied stage by stage.",
-  "pipeline":"black level → demosaic → white balance (gray-world) → gamma → (optional) tone curve; slider picks the stage",
-  "metric":"PSNR of your output vs the phone JPEG for the same shot",
-  "data":"A handful of RAW / simulated-Bayer samples bundled with the repo",
-  "stretch":"Side-by-side comparison with the phone's own JPEG"},
- {"n":7,"slug":"hdr_fusion","web":"hdr-fusion","title":"Desert HDR Fusion","cat":10,"tier":2,"min":3,"max":5,"input":"a 3–5 shot exposure bracket of one scene",
-  "what":"Merges an exposure bracket so harsh sun and deep shadow keep detail in one image.",
-  "pipeline":"align → linearise (undo gamma) → weighted merge → tone-map to 8-bit",
-  "metric":"Clipped-pixel % before vs after (e.g. 23% → 1.8%)",
-  "data":"Self-captured exposure brackets of high-contrast outdoor scenes",
-  "stretch":"Simple ghost removal for slight motion"},
- {"n":8,"slug":"produce_sizer","web":"produce-sizer","title":"Photogrammetric Produce Sizer","cat":8,"tier":2,"min":1,"max":1,"input":"one photo of produce next to a reference card on a flat surface",
-  "what":"Measures the real size of fruit or produce from one calibrated photo, for quality grading.",
-  "pipeline":"camera calibration (once) → reference object → Otsu/GrabCut segmentation → back-project to mm",
-  "metric":"Mean absolute size error vs calliper (e.g. 1.9 mm)",
-  "data":"Self-captured photos of produce next to a ruler/reference card",
-  "stretch":"Ripeness grade from colour"},
- {"n":9,"slug":"parking_occupancy","web":"parking-occupancy","title":"Smart Parking Occupancy","cat":7,"tier":2,"min":1,"max":1,"input":"one frame from the fixed car-park camera (bay layout in samples/)",
-  "what":"Reports which marked parking bays are occupied from one fixed camera.",
-  "pipeline":"bay ROIs (once) → edge density / MOG2 per bay → occupied/free → temporal smoothing (video)",
-  "metric":"Per-bay accuracy vs hand labels (e.g. 96%)",
-  "data":"A fixed-camera clip of a campus car park, or a public parking dataset (e.g. PKLot)",
-  "stretch":"Occupancy-rate chart over a day"},
- {"n":10,"slug":"leaf_disease_classifier","web":"leaf-disease-classifier","title":"Crop Leaf-Disease Classifier","cat":13,"tier":3,"min":1,"max":1,"input":"one phone photo of a crop leaf",
-  "what":"Diagnoses common crop leaf diseases from a phone photo, comparing a classical baseline with a transfer-learned CNN.",
-  "pipeline":"classical colour/texture features + kNN baseline → MobileNetV2 frozen backbone + new head → export to ONNX",
-  "metric":"Test accuracy: CNN vs kNN baseline (e.g. 96.1% vs 71.4%), plus confusion matrix",
-  "data":"PlantVillage (Kaggle) + some self-captured local leaves",
-  "stretch":"Occlusion-map / Grad-CAM showing where the model looks"}
+ {
+  "slug": "document_scanner",
+  "web": "document-scanner",
+  "title": "Document & ID Scanner",
+  "cat": 1,
+  "tier": 1,
+  "min": 1,
+  "max": 1,
+  "input": "one photo of a page or ID card taken at an angle",
+  "what": "Turns an angled phone photo of a page or ID card into a flat, rectified scan (the CamScanner problem).",
+  "pipeline": "Canny edges → largest 4-corner contour → homography → warpPerspective → adaptive threshold",
+  "metric": "Corner detection success rate on your test set (e.g. 46/50 photos auto-detected)",
+  "data": "30–50 self-captured photos of documents at varied angles and lighting",
+  "stretch": "Hough-line corner fallback; batch a folder into a searchable PDF",
+  "variants": [
+   {
+    "key": "contour",
+    "label": "Contour (baseline)",
+    "idea": "Largest 4-corner contour"
+   },
+   {
+    "key": "hough",
+    "label": "Hough corners",
+    "idea": "Intersect the 4 strongest Hough lines; survives torn or occluded corners"
+   },
+   {
+    "key": "receipt",
+    "label": "Receipt mode",
+    "idea": "Shadow removal by background division before thresholding"
+   }
+  ]
+ },
+ {
+  "slug": "lane_detector",
+  "web": "lane-detector",
+  "title": "Ring-Road Lane Detector",
+  "cat": 2,
+  "tier": 1,
+  "min": 1,
+  "max": 1,
+  "input": "one dashcam frame (full video runs from the CLI)",
+  "what": "Classical, explainable lane-marking detector for dashcam footage that a regulator could audit line by line.",
+  "pipeline": "grayscale+blur → Canny → trapezoid ROI → HoughLinesP → slope-based left/right split → temporal smoothing (video)",
+  "metric": "Frames with both lanes found (e.g. 92% day / 71% night)",
+  "data": "Own dashcam clips or a public lane-detection dataset from Kaggle",
+  "stretch": "Lane-departure warning from distance to lane centre; day vs night robustness table",
+  "variants": [
+   {
+    "key": "hough",
+    "label": "Hough lines (baseline)",
+    "idea": "Straight-line lanes from HoughLinesP"
+   },
+   {
+    "key": "curved",
+    "label": "Curved lanes",
+    "idea": "Bird's-eye warp + sliding windows + 2nd-order polynomial fit"
+   },
+   {
+    "key": "night",
+    "label": "Night mode",
+    "idea": "HSV white/yellow masks + CLAHE before edges"
+   }
+  ]
+ },
+ {
+  "slug": "panorama_stitcher",
+  "web": "panorama-stitcher",
+  "title": "Campus Panorama Stitcher",
+  "cat": 3,
+  "tier": 1,
+  "min": 2,
+  "max": 6,
+  "input": "2–6 overlapping photos (~40% overlap), left to right",
+  "what": "Stitches several overlapping photos of a landmark or the MSA campus into one wide panorama.",
+  "pipeline": "SIFT detect+match → ratio test → RANSAC homography → inverse warping → feather blending (3+ images)",
+  "metric": "RANSAC inlier ratio per pair (e.g. 142/158 = 89.9%)",
+  "data": "Self-captured photo series with ~40% overlap",
+  "stretch": "Automatic pairwise ordering for N unordered images",
+  "variants": [
+   {
+    "key": "planar",
+    "label": "Planar (baseline)",
+    "idea": "Homography warp onto the middle image"
+   },
+   {
+    "key": "cylindrical",
+    "label": "Cylindrical",
+    "idea": "Cylindrical projection first; less stretching for wide pans"
+   },
+   {
+    "key": "multiband",
+    "label": "Multi-band blend",
+    "idea": "Laplacian-pyramid blending instead of feathering"
+   }
+  ]
+ },
+ {
+  "slug": "coin_counter",
+  "web": "coin-counter",
+  "title": "Egyptian Coin Counter",
+  "cat": 4,
+  "tier": 1,
+  "min": 1,
+  "max": 1,
+  "input": "one overhead photo of coins on a plain background with a reference object",
+  "what": "Counts scattered Egyptian coins from one overhead photo, sorts them by denomination and totals their value.",
+  "pipeline": "Gaussian blur → HoughCircles → radius binning calibrated on an in-frame reference → total value",
+  "metric": "Total-value accuracy over your test photos (e.g. 18/20 exact)",
+  "data": "Self-captured coin photos, varied counts and arrangements",
+  "stretch": "Colour/texture check to separate similar-sized coins",
+  "variants": [
+   {
+    "key": "hough",
+    "label": "HoughCircles (baseline)",
+    "idea": "Radius binning against a reference"
+   },
+   {
+    "key": "watershed",
+    "label": "Watershed",
+    "idea": "Distance transform + watershed separates touching coins"
+   },
+   {
+    "key": "colour",
+    "label": "Colour check",
+    "idea": "Adds a hue/saturation test for similar-sized coins"
+   }
+  ]
+ },
+ {
+  "slug": "bubble_sheet_grader",
+  "web": "bubble-sheet-grader",
+  "title": "Bubble-Sheet Exam Grader",
+  "cat": 5,
+  "tier": 1,
+  "min": 1,
+  "max": 1,
+  "input": "one photo of a filled bubble sheet (template in samples/)",
+  "what": "Grades photographed multiple-choice bubble sheets against an answer key, with per-question item analysis.",
+  "pipeline": "4 corner markers → homography rectify → adaptive threshold → bubble contours → fill ratio → score vs key",
+  "metric": "Per-bubble read accuracy over 10–20 volunteer sheets (e.g. 99.4%)",
+  "data": "Your own printed template, filled by volunteers",
+  "stretch": "Flag ambiguous / double marks for manual review",
+  "variants": [
+   {
+    "key": "standard",
+    "label": "Standard grading",
+    "idea": "Fill ratio vs answer key"
+   },
+   {
+    "key": "review",
+    "label": "Ambiguity review",
+    "idea": "Flags double or faint marks instead of guessing"
+   },
+   {
+    "key": "analytics",
+    "label": "Item analysis",
+    "idea": "Per-question facility heat-map across a batch"
+   }
+  ]
+ },
+ {
+  "slug": "court_view",
+  "web": "court-view",
+  "title": "Court Lines & Top-Down Tactical View",
+  "cat": 6,
+  "tier": 1,
+  "min": 1,
+  "max": 1,
+  "input": "one photo of a futsal/basketball court from the stands",
+  "what": "Detects a sports court's line markings in one photo and warps it into a top-down tactical diagram.",
+  "pipeline": "colour/edge line segmentation → Hough lines → match to a court template → homography → top-down warp",
+  "metric": "Reprojection error of court corners in the top-down view (px)",
+  "data": "Photos of a campus court from the stands or a fixed camera",
+  "stretch": "Project a clicked player position onto the top-down view",
+  "variants": [
+   {
+    "key": "template",
+    "label": "Template match (baseline)",
+    "idea": "Hough lines matched to a court model"
+   },
+   {
+    "key": "colour",
+    "label": "Colour-segmented lines",
+    "idea": "Court-line colour mask before Hough"
+   },
+   {
+    "key": "heatmap",
+    "label": "Position heat-map",
+    "idea": "Accumulates projected positions into a top-down heat-map"
+   }
+  ]
+ },
+ {
+  "slug": "parking_occupancy",
+  "web": "parking-occupancy",
+  "title": "Smart Parking Occupancy",
+  "cat": 7,
+  "tier": 2,
+  "min": 1,
+  "max": 1,
+  "input": "one frame from the fixed car-park camera (bay layout in samples/)",
+  "what": "Reports which marked parking bays are occupied from one fixed camera.",
+  "pipeline": "bay ROIs (once) → edge density / MOG2 per bay → occupied/free → temporal smoothing (video)",
+  "metric": "Per-bay accuracy vs hand labels (e.g. 96%)",
+  "data": "A fixed-camera clip of a campus car park, or a public parking dataset (e.g. PKLot)",
+  "stretch": "Occupancy-rate chart over a day",
+  "variants": [
+   {
+    "key": "edges",
+    "label": "Edge density (baseline)",
+    "idea": "Canny edge density per bay"
+   },
+   {
+    "key": "mog2",
+    "label": "MOG2 background",
+    "idea": "Background model per bay over frames"
+   },
+   {
+    "key": "texture",
+    "label": "Colour variance",
+    "idea": "Local colour variance per bay; robust to shadows"
+   }
+  ]
+ },
+ {
+  "slug": "produce_sizer",
+  "web": "produce-sizer",
+  "title": "Photogrammetric Produce Sizer",
+  "cat": 8,
+  "tier": 2,
+  "min": 1,
+  "max": 1,
+  "input": "one photo of produce next to a reference card on a flat surface",
+  "what": "Measures the real size of fruit or produce from one calibrated photo, for quality grading.",
+  "pipeline": "camera calibration (once) → reference object → Otsu/GrabCut segmentation → back-project to mm",
+  "metric": "Mean absolute size error vs calliper (e.g. 1.9 mm)",
+  "data": "Self-captured photos of produce next to a ruler/reference card",
+  "stretch": "Ripeness grade from colour",
+  "variants": [
+   {
+    "key": "otsu",
+    "label": "Otsu (baseline)",
+    "idea": "Global threshold segmentation"
+   },
+   {
+    "key": "grabcut",
+    "label": "GrabCut",
+    "idea": "Graph-cut segmentation for cluttered backgrounds"
+   },
+   {
+    "key": "ripeness",
+    "label": "Size + ripeness",
+    "idea": "Adds a hue-based ripeness grade"
+   }
+  ]
+ },
+ {
+  "slug": "id_rectifier",
+  "web": "id-rectifier",
+  "title": "Pilgrim ID & Luggage-Tag Rectifier",
+  "cat": 9,
+  "tier": 2,
+  "min": 1,
+  "max": 1,
+  "input": "one photo of an ID card or luggage tag in harsh outdoor light",
+  "what": "Rectifies ID cards and luggage tags shot in harsh sun and shadow so their text becomes readable.",
+  "pipeline": "homography rectification → white balance → CLAHE local contrast → (optional) OCR",
+  "metric": "OCR character accuracy before vs after correction",
+  "data": "Self-captured ID/tag photos under harsh mixed lighting",
+  "stretch": "Tesseract OCR and character accuracy",
+  "variants": [
+   {
+    "key": "clahe",
+    "label": "CLAHE (baseline)",
+    "idea": "Local contrast equalisation"
+   },
+   {
+    "key": "retinex",
+    "label": "Retinex",
+    "idea": "Multi-scale retinex removes uneven illumination"
+   },
+   {
+    "key": "grayworld",
+    "label": "Gray-world + gamma",
+    "idea": "Global white balance and gamma only"
+   }
+  ]
+ },
+ {
+  "slug": "hdr_fusion",
+  "web": "hdr-fusion",
+  "title": "Desert HDR Fusion",
+  "cat": 10,
+  "tier": 2,
+  "min": 3,
+  "max": 5,
+  "input": "a 3–5 shot exposure bracket of one scene",
+  "what": "Merges an exposure bracket so harsh sun and deep shadow keep detail in one image.",
+  "pipeline": "align → linearise (undo gamma) → weighted merge → tone-map to 8-bit",
+  "metric": "Clipped-pixel % before vs after (e.g. 23% → 1.8%)",
+  "data": "Self-captured exposure brackets of high-contrast outdoor scenes",
+  "stretch": "Simple ghost removal for slight motion",
+  "variants": [
+   {
+    "key": "debevec",
+    "label": "Debevec merge (baseline)",
+    "idea": "Radiance map + tone mapping"
+   },
+   {
+    "key": "mertens",
+    "label": "Mertens fusion",
+    "idea": "Exposure fusion, no camera response needed"
+   },
+   {
+    "key": "single",
+    "label": "Single-shot pseudo-HDR",
+    "idea": "Local tone mapping of one exposure"
+   }
+  ]
+ },
+ {
+  "slug": "isp_demo",
+  "web": "isp-demo",
+  "title": "Build-Your-Own ISP",
+  "cat": 11,
+  "tier": 2,
+  "min": 1,
+  "max": 1,
+  "input": "a RAW-like or simulated Bayer image (samples bundled)",
+  "what": "Interactive camera image-signal-processor: watch black level, demosaic, white balance and gamma applied stage by stage.",
+  "pipeline": "black level → demosaic → white balance (gray-world) → gamma → (optional) tone curve; slider picks the stage",
+  "metric": "PSNR of your output vs the phone JPEG for the same shot",
+  "data": "A handful of RAW / simulated-Bayer samples bundled with the repo",
+  "stretch": "Side-by-side comparison with the phone's own JPEG",
+  "variants": [
+   {
+    "key": "bilinear",
+    "label": "Bilinear demosaic (baseline)",
+    "idea": "Simple interpolation"
+   },
+   {
+    "key": "malvar",
+    "label": "Edge-aware demosaic",
+    "idea": "Malvar–He–Cutler gradient-corrected filters"
+   },
+   {
+    "key": "night",
+    "label": "Night mode",
+    "idea": "Adds denoising before gamma"
+   }
+  ]
+ },
+ {
+  "slug": "ar_guide",
+  "web": "ar-guide",
+  "title": "AR Museum & Campus Guide",
+  "cat": 12,
+  "tier": 2,
+  "min": 1,
+  "max": 1,
+  "input": "one photo containing a printed ArUco marker or known exhibit label",
+  "what": "Finds a known marker in a photo, estimates the camera pose and anchors an info overlay to it.",
+  "pipeline": "camera calibration → marker detection (ArUco / homography) → solvePnP pose → render a 3D-anchored overlay",
+  "metric": "Marker detection rate and reprojection error (px)",
+  "data": "Photos/video of printed markers around campus",
+  "stretch": "Several markers, each with its own overlay",
+  "variants": [
+   {
+    "key": "aruco",
+    "label": "ArUco (baseline)",
+    "idea": "Detect ArUco marker + solvePnP"
+   },
+   {
+    "key": "orb",
+    "label": "Natural marker",
+    "idea": "ORB matching to a photo of the exhibit label"
+   },
+   {
+    "key": "multi",
+    "label": "Multi-marker",
+    "idea": "Different overlay per marker id"
+   }
+  ]
+ },
+ {
+  "slug": "leaf_disease_classifier",
+  "web": "leaf-disease-classifier",
+  "title": "Crop Leaf-Disease Classifier",
+  "cat": 13,
+  "tier": 3,
+  "min": 1,
+  "max": 1,
+  "input": "one phone photo of a crop leaf",
+  "what": "Diagnoses common crop leaf diseases from a phone photo, comparing a classical baseline with a transfer-learned CNN.",
+  "pipeline": "classical colour/texture features + kNN baseline → MobileNetV2 frozen backbone + new head → export to ONNX",
+  "metric": "Test accuracy: CNN vs kNN baseline (e.g. 96.1% vs 71.4%), plus confusion matrix",
+  "data": "PlantVillage (Kaggle) + some self-captured local leaves",
+  "stretch": "Occlusion-map / Grad-CAM showing where the model looks",
+  "variants": [
+   {
+    "key": "knn",
+    "label": "Colour/texture kNN (baseline)",
+    "idea": "Hand-crafted features + kNN"
+   },
+   {
+    "key": "cnn",
+    "label": "MobileNetV2",
+    "idea": "Transfer-learned CNN"
+   },
+   {
+    "key": "severity",
+    "label": "Lesion severity",
+    "idea": "Segments lesions and reports % of leaf affected"
+   }
+  ]
+ },
+ {
+  "slug": "arabic_ocr",
+  "web": "arabic-ocr",
+  "title": "Arabic Handwritten Character Classifier",
+  "cat": 14,
+  "tier": 3,
+  "min": 1,
+  "max": 1,
+  "input": "one photo or drawing of Arabic handwritten characters",
+  "what": "Segments and classifies handwritten Arabic characters, comparing a classical baseline with a CNN.",
+  "pipeline": "binarise → connected components → HOG + SVM baseline → small CNN / transfer-learned classifier",
+  "metric": "Character accuracy: CNN vs HOG+SVM on the AHCD test set",
+  "data": "AHCD / Hijja (Kaggle) + self-written samples",
+  "stretch": "Word-level reader and word accuracy",
+  "variants": [
+   {
+    "key": "hog_svm",
+    "label": "HOG + SVM (baseline)",
+    "idea": "Classical features"
+   },
+   {
+    "key": "cnn",
+    "label": "CNN",
+    "idea": "Small CNN trained on AHCD"
+   },
+   {
+    "key": "word",
+    "label": "Word reader",
+    "idea": "Segments a word into characters and reads them in order"
+   }
+  ]
+ },
+ {
+  "slug": "deepfake_detector",
+  "web": "deepfake-detector",
+  "title": "Deepfake Face-Frame Detector",
+  "cat": 15,
+  "tier": 3,
+  "min": 1,
+  "max": 1,
+  "input": "one video frame containing a face",
+  "what": "Classifies whether a face in a frame is real or manipulated, and shows where the evidence is.",
+  "pipeline": "face detection + crop → frequency-domain baseline → transfer-learned CNN → occlusion map",
+  "metric": "Frame-level AUC / accuracy: CNN vs frequency baseline",
+  "data": "Public deepfake dataset subset (check licence terms first)",
+  "stretch": "Grad-CAM / occlusion visualisation",
+  "variants": [
+   {
+    "key": "fft",
+    "label": "Frequency baseline",
+    "idea": "FFT spectrum features + logistic regression"
+   },
+   {
+    "key": "cnn",
+    "label": "CNN",
+    "idea": "Transfer-learned real/fake classifier"
+   },
+   {
+    "key": "occlusion",
+    "label": "Evidence map",
+    "idea": "Occlusion map over the face"
+   }
+  ]
+ },
+ {
+  "slug": "vehicle_counter",
+  "web": "vehicle-counter",
+  "title": "Cairo Junction Vehicle Counter",
+  "cat": 16,
+  "tier": 3,
+  "min": 1,
+  "max": 3,
+  "input": "1–3 consecutive frames from a fixed junction camera (full video via CLI)",
+  "what": "Detects, counts and classifies vehicles at a junction from one fixed camera.",
+  "pipeline": "MOG2 background subtraction + morphology → blob detection → CNN crop classifier → line-crossing counter",
+  "metric": "Count error vs hand count per clip, classifier accuracy",
+  "data": "Self-captured or public traffic footage; a few hundred labelled crops",
+  "stretch": "Speed estimate from calibrated geometry",
+  "variants": [
+   {
+    "key": "mog2",
+    "label": "MOG2 + size rule (baseline)",
+    "idea": "Class by blob size"
+   },
+   {
+    "key": "cnn",
+    "label": "CNN classifier",
+    "idea": "Classifies each blob crop"
+   },
+   {
+    "key": "speed",
+    "label": "Speed estimate",
+    "idea": "Displacement between frames with calibrated scale"
+   }
+  ]
+ },
+ {
+  "slug": "crowd_density",
+  "web": "crowd-density",
+  "title": "Crowd Density Estimator",
+  "cat": 17,
+  "tier": 3,
+  "min": 1,
+  "max": 1,
+  "input": "one elevated-view crowd photo",
+  "what": "Estimates crowd density from an elevated view and flags safe / caution / overcrowded zones.",
+  "pipeline": "edge/texture density baseline → blob counting → lightweight CNN density regression → heat-map + thresholds",
+  "metric": "Mean absolute count error on ShanghaiTech test images",
+  "data": "ShanghaiTech (or any public crowd dataset)",
+  "stretch": "Rate of density increase over a video",
+  "variants": [
+   {
+    "key": "texture",
+    "label": "Texture density (baseline)",
+    "idea": "Edge/texture density per cell"
+   },
+   {
+    "key": "blobs",
+    "label": "Head-blob counting",
+    "idea": "LoG blob detection"
+   },
+   {
+    "key": "cnn",
+    "label": "CNN density map",
+    "idea": "Lightweight density regression"
+   }
+  ]
+ },
+ {
+  "slug": "medical_screening",
+  "web": "medical-screening",
+  "title": "Medical Image Screening Classifier",
+  "cat": 18,
+  "tier": 3,
+  "min": 1,
+  "max": 1,
+  "input": "one chest X-ray or retinal photo",
+  "what": "Screens medical images as normal or abnormal with honest precision/recall reporting and interpretability.",
+  "pipeline": "transfer-learned CNN → class-imbalance handling → confusion matrix, precision/recall → occlusion map",
+  "metric": "Recall at fixed precision, confusion matrix on the test split",
+  "data": "Chest X-ray pneumonia or APTOS 2019 (Kaggle)",
+  "stretch": "Results stratified by severity grade",
+  "variants": [
+   {
+    "key": "cnn",
+    "label": "CNN (baseline)",
+    "idea": "Frozen backbone + new head"
+   },
+   {
+    "key": "weighted",
+    "label": "Class-weighted",
+    "idea": "Weighted loss + threshold tuned for recall"
+   },
+   {
+    "key": "occlusion",
+    "label": "Occlusion map",
+    "idea": "Where the model looks"
+   }
+  ]
+ }
 ]

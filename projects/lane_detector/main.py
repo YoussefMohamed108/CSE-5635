@@ -1,7 +1,7 @@
 """Command-line entry point.
 
 Usage (from the repository root):
-    python -m projects.lane_detector.main IMAGE --out outputs/lane_detector
+    python -m projects.lane_detector.main IMAGE [--variant hough|curved|night] [--out DIR]
 """
 
 from __future__ import annotations
@@ -13,17 +13,18 @@ import cv2
 
 from cvkit import load_image
 
-from .core import run
+from .core import VARIANTS, run
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Ring-Road Lane Detector")
     ap.add_argument("images", help="input image path")
+    ap.add_argument("--variant", choices=VARIANTS, default=VARIANTS[0])
     ap.add_argument("--out", default="outputs/lane_detector", help="output folder")
     args = ap.parse_args()
 
     paths = args.images if isinstance(args.images, list) else [args.images]
-    result = run([load_image(p) for p in paths])
+    result = run([load_image(p) for p in paths], {"variant": args.variant})
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for i, (label, img) in enumerate(result.images):

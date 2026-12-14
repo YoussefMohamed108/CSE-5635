@@ -20,7 +20,7 @@ export function ProjectSwitcher() {
         <option value="">All projects</option>
         {projects.map((p) => (
           <option key={p.slug} value={p.slug}>
-            {String(p.n).padStart(2, "0")} · {p.title}
+            {String(p.catalog).padStart(2, "0")} · {p.title}
             {p.status === "planned" ? " (soon)" : ""}
           </option>
         ))}

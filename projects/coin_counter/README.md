@@ -1,7 +1,7 @@
 # Egyptian Coin Counter
 
-> CSE381/CSE5635 Computer Vision portfolio · project 04 · catalog #4 · Tier 1 · Foundational
-> **Status: planned** · [Live demo](https://cse-5635.vercel.app/p/coin-counter)
+> CSE381/CSE5635 Computer Vision portfolio · catalog #04 · Tier 1 · Foundational
+> **Status: planned** · **[Live demo](https://cv237239.vercel.app/p/coin-counter)**
 
 Counts scattered Egyptian coins from one overhead photo, sorts them by denomination and totals their value.
 
@@ -15,14 +15,24 @@ Gaussian blur → HoughCircles → radius binning calibrated on an in-frame refe
 
 **Input:** one overhead photo of coins on a plain background with a reference object
 **Data:** Self-captured coin photos, varied counts and arrangements
-**Stretch goal:** Colour/texture check to separate similar-sized coins
+
+## Variations and how they differ
+Pick a variation with `--variant` on the CLI or the **Variation** dropdown on the website.
+
+| Key | Variation | What changes | Result on my test set |
+|-----|-----------|--------------|-----------------------|
+| `hough` | HoughCircles (baseline) | Radius binning against a reference | _TODO_ |
+| `watershed` | Watershed | Distance transform + watershed separates touching coins | _TODO_ |
+| `colour` | Colour check | Adds a hue/saturation test for similar-sized coins | _TODO_ |
+
+_TODO: 3–4 sentences comparing them: where each one wins, where it fails, and which you'd ship._
 
 ## How to run
 ```bash
 git clone https://github.com/YoussefMohamed108/CSE-5635
 cd CSE-5635
 pip install -r projects/coin_counter/requirements.txt
-python -m projects.coin_counter.main projects/coin_counter/samples/example.jpg
+python -m projects.coin_counter.main projects/coin_counter/samples/example.jpg --variant hough
 ```
 
 ## What I learned

@@ -27,8 +27,16 @@ async function shrink(file: File): Promise<Blob> {
 
 export function ProjectDemo({ project }: { project: Project }) {
   const [files, setFiles] = useState<File[]>([]);
+  const options = [
+    {
+      key: "variant",
+      label: "Variation",
+      choices: project.variants.map((v) => ({ value: v.key, label: v.label })),
+    },
+    ...(project.options ?? []),
+  ];
   const [params, setParams] = useState<Record<string, string>>(
-    Object.fromEntries((project.options ?? []).map((o) => [o.key, o.choices[0].value])),
+    Object.fromEntries(options.map((o) => [o.key, o.choices[0].value])),
   );
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const multi = project.maxImages > 1;
@@ -64,7 +72,7 @@ export function ProjectDemo({ project }: { project: Project }) {
             onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
             className="text-sm text-zinc-300 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-100 hover:file:bg-zinc-700"
           />
-          {(project.options ?? []).map((o) => (
+          {options.map((o) => (
             <label key={o.key} className="flex flex-col gap-1 text-xs text-zinc-400">
               {o.label}
               <select

@@ -1,7 +1,7 @@
 # Document & ID Scanner
 
-> CSE381/CSE5635 Computer Vision portfolio · project 01 · catalog #1 · Tier 1 · Foundational
-> **Status: working (reference implementation)** · [Live demo](https://cse-5635.vercel.app/p/document-scanner)
+> CSE381/CSE5635 Computer Vision portfolio · catalog #01 · Tier 1 · Foundational
+> **Status: working** · **[Live demo](https://cv237239.vercel.app/p/document-scanner)**
 
 Turns an angled phone photo of a page or ID card into a flat, rectified scan (the CamScanner problem),
 so notes and documents can be digitised with nothing but a phone.
@@ -22,12 +22,23 @@ On the bundled synthetic sample the detected corners are within 12 px of ground 
    and `warpPerspective` the full-resolution photo.
 4. Optional **adaptive threshold** for a clean black-and-white "scanned" look.
 
+## Variations and how they differ
+Pick a variation with `--variant` on the CLI or the **Variation** dropdown on the website.
+
+| Key | Variation | What changes | Result on the synthetic sample |
+|-----|-----------|--------------|--------------------------------|
+| `contour` | Contour (baseline) | Largest contour that approximates to 4 convex corners | Corners within 12 px of truth |
+| `hough` | Hough corners | Corners are intersections of the outermost near-horizontal and near-vertical Hough lines | Corners within 15 px; still rectifies with a corner covered |
+| `receipt` | Receipt mode | Same corners, but the scan divides by a blurred background before Otsu thresholding | Clean binary scan under uneven light |
+
+The contour baseline is the most precise when all four corners are visible, but it needs a closed outline: a thumb over a corner or a torn page breaks the 4-point approximation and it falls back to a loose bounding box. The Hough variation only needs each edge to be mostly visible, so it handles covered corners, at the cost of a few pixels of accuracy and confusion when the background has strong straight lines (tables, tiles). Receipt mode changes the output stage rather than detection: dividing by the background flattens shadows that adaptive thresholding turns into black blotches, which matters most for long receipts shot under a desk lamp.
+
 ## How to run
 ```bash
 git clone https://github.com/YoussefMohamed108/CSE-5635
 cd CSE-5635
 pip install -r projects/document_scanner/requirements.txt
-python -m projects.document_scanner.main projects/document_scanner/samples/synthetic_page.jpg --mode bw
+python -m projects.document_scanner.main projects/document_scanner/samples/synthetic_page.jpg --variant hough --mode bw
 ```
 Outputs go to `outputs/document_scanner/`. Run the tests with `pytest projects/document_scanner`.
 

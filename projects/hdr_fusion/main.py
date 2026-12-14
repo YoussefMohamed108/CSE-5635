@@ -1,7 +1,7 @@
 """Command-line entry point.
 
 Usage (from the repository root):
-    python -m projects.hdr_fusion.main IMG1 IMG2 ... --out outputs/hdr_fusion
+    python -m projects.hdr_fusion.main IMG1 IMG2 ... [--variant debevec|mertens|single] [--out DIR]
 """
 
 from __future__ import annotations
@@ -13,17 +13,18 @@ import cv2
 
 from cvkit import load_image
 
-from .core import run
+from .core import VARIANTS, run
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Desert HDR Fusion")
     ap.add_argument("images", nargs="+", help="input image paths")
+    ap.add_argument("--variant", choices=VARIANTS, default=VARIANTS[0])
     ap.add_argument("--out", default="outputs/hdr_fusion", help="output folder")
     args = ap.parse_args()
 
     paths = args.images if isinstance(args.images, list) else [args.images]
-    result = run([load_image(p) for p in paths])
+    result = run([load_image(p) for p in paths], {"variant": args.variant})
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for i, (label, img) in enumerate(result.images):

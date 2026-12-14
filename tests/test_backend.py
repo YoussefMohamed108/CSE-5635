@@ -15,10 +15,10 @@ def png_bytes(img):
     return buf.tobytes()
 
 
-def test_health_lists_all_ten_projects():
+def test_health_lists_all_18_projects():
     body = client.get("/health").json()
     assert body["ok"]
-    assert len(body["projects"]) == 10
+    assert len(body["projects"]) == 18
     assert all(v == "ok" for v in loaded.values()), loaded
 
 
