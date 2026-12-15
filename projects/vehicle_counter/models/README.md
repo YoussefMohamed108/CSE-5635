@@ -7,3 +7,5 @@
 
 Neither file exists until the model is trained; the `cnn` variant then falls back to the size rule and says so.
 ONNX contract: input `input` float32 `[N, 3, 96, 96]` RGB, ImageNet mean/std; output `logits` `[N, C]`.
+
+**Training record** (data, network, hyper-parameters, results, how to reproduce): [docs/MODELS.md](../../../docs/MODELS.md#16-cairo-junction-vehicle-counter--mobilenetv3-small).

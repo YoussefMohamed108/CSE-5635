@@ -9,6 +9,8 @@ with a transfer-learned CNN, and measures how much of the leaf is affected.
 ![demo](samples/demo.gif)
 
 ## Result
+_Full training record for the model (data, network, hyper-parameters, results): [docs/MODELS.md](../../docs/MODELS.md#13-crop-leaf-disease-classifier--mobilenetv2)._
+
 **MobileNetV2 96.9% vs kNN baseline 55.3% test accuracy on 38 PlantVillage classes** (colour images,
 stratified 80/10/10 split, seed 42: 43,471 train / 5,417 val / 5,417 test). Best validation accuracy 96.7% after
 5 epochs with a frozen backbone (trained locally on an RTX 5070 Ti in 6 minutes). Numbers in

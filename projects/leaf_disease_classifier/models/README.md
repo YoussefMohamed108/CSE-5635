@@ -8,3 +8,5 @@
 | `results.json`, `confusion_*.png` | README | Test accuracy of the CNN and the kNN baseline on the same split |
 
 Until these exist, `knn` uses procedural prototypes and `cnn` says "model not trained yet" and shows kNN.
+
+**Training record** (data, network, hyper-parameters, results, how to reproduce): [docs/MODELS.md](../../../docs/MODELS.md#13-crop-leaf-disease-classifier--mobilenetv2).

@@ -1,0 +1,21 @@
+classes: ['bus_truck', 'car', 'motorbike', 'other', 'van'] train 11885 valid 2097
+epoch 0: loss 0.073  valid accuracy 0.820
+epoch 1: loss 0.469  valid accuracy 0.850
+epoch 2: loss 0.036  valid accuracy 0.888
+epoch 3: loss 0.315  valid accuracy 0.896
+epoch 4: loss 0.411  valid accuracy 0.895
+epoch 5: loss 0.017  valid accuracy 0.907
+epoch 6: loss 0.415  valid accuracy 0.914
+epoch 7: loss 0.007  valid accuracy 0.914
+epoch 8: loss 0.065  valid accuracy 0.923
+epoch 9: loss 0.026  valid accuracy 0.924
+epoch 10: loss 0.245  valid accuracy 0.929
+epoch 11: loss 0.031  valid accuracy 0.929
+BEST valid accuracy 0.929   <- put this in the README
+confusion matrix (rows = truth, cols = prediction): ['bus_truck', 'car', 'motorbike', 'other', 'van']
+[[410   6   1   6  27]
+ [  9 423   0   1  17]
+ [  0   0 286  11   0]
+ [ 20   2   9 414   5]
+ [ 16   9   1   8 416]]
+exported projects\vehicle_counter\models\vehicle_cnn.onnx (6.4 MB) and vehicle_classes.json

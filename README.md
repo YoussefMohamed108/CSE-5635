@@ -44,6 +44,9 @@ run on the **same inputs** and report the **same metrics**. Each README's variat
 the result on my test set, and a short discussion of where each one wins and fails.
 
 ## Training the Tier 3 models
+🧠 **[docs/MODELS.md](docs/MODELS.md)** is the training record for every learned model: data, network, training
+recipe, results, ONNX format and how to reproduce each one. Raw training output is in [docs/training_logs/](docs/training_logs/).
+
 Projects #13–#18 each have `notebooks/` with a Kaggle notebook and a `train.py`. The models in the repository were
 trained locally with `train.py` on an RTX 5070 Ti (about 40 minutes for all six); the Kaggle notebooks run the same
 commands on a free GPU. Without an `.onnx` file a CNN variant reports "model not trained yet" and the classical

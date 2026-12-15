@@ -1,0 +1,2 @@
+class roots: ['..\\models\\archive (5)\\train1']
+prepared: {'bus_truck': {'train': 2550, 'valid': 450}, 'car': {'train': 2550, 'valid': 450}, 'motorbike': {'train': 1685, 'valid': 297}, 'other': {'train': 2550, 'valid': 450}, 'van': {'train': 2550, 'valid': 450}}

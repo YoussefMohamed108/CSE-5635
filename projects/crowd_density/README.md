@@ -11,6 +11,8 @@ safe, caution or overcrowded.
 | ![zones](../../web/public/samples/crowd-density/zones.jpg) | ![heat](../../web/public/samples/crowd-density/heatmap.jpg) | ![heads](../../web/public/samples/crowd-density/heads.jpg) |
 
 ## Result
+_Full training record for the model (data, network, hyper-parameters, results): [docs/MODELS.md](../../docs/MODELS.md#17-crowd-density-estimator--mobilenetv2-density-regressor)._
+
 - **Synthetic plazas (30 images, ~100–130 people each):** count MAE 1.6 for head blobs vs 4.6 for the texture baseline
   (`train.py evaluate --synthetic`). On the sample above: 122 true, 125 by blobs, 120 by texture.
 - **ShanghaiTech Part B test split (316 images, 9–578 people each):** count MAE **12.0 for the CNN** (RMSE 19.7) vs
