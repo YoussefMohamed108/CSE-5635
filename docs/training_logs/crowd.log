@@ -1,0 +1,14 @@
+epoch 4: loss 29.7318  test MAE 45.46
+epoch 9: loss 29.4161  test MAE 16.14
+epoch 14: loss 29.0900  test MAE 16.87
+epoch 19: loss 35.0787  test MAE 18.05
+epoch 24: loss 43.8375  test MAE 14.14
+epoch 29: loss 21.6282  test MAE 16.95
+epoch 34: loss 22.5559  test MAE 14.34
+epoch 39: loss 24.9428  test MAE 15.51
+epoch 44: loss 10.6075  test MAE 15.23
+epoch 49: loss 14.6972  test MAE 11.99
+epoch 54: loss 22.9943  test MAE 16.73
+epoch 59: loss 18.3720  test MAE 14.65
+BEST test MAE 11.99   <- put this in the README
+exported projects\crowd_density\models\crowd_cnn.onnx (2.7 MB)

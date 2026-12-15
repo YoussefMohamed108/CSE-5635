@@ -10,9 +10,11 @@ Classifies whether the face in a video frame is real or manipulated, and shows w
 | ![real](../../web/public/samples/deepfake-detector/real.jpg) | ![fake](../../web/public/samples/deepfake-detector/fake.jpg) | ![evidence](../../web/public/samples/deepfake-detector/evidence.jpg) |
 
 ## Result
+_Full training record for the model (data, network, hyper-parameters, results): [docs/MODELS.md](../../docs/MODELS.md#15-deepfake-face-frame-detector--efficientnet-b0)._
+
 - **FFT baseline, synthetic proxy set:** validation accuracy 0.905, AUC 0.974 (200 held-out synthetic frames, `train.py fft --synthetic`).
 - **On real data (140k Real and Fake Faces):** EfficientNet-B0 CNN **99.8% test accuracy, AUC 1.000** (best validation
-  accuracy 99.8%; 3 epochs on 40,000 training faces, trained locally on an RTX 5070 Ti in 9 minutes). The FFT baseline
+  accuracy 99.8%; 3 epochs on 40,000 training faces, tested on all 20,000 test faces, trained locally on an RTX 5070 Ti in 9 minutes). The FFT baseline
   refit on 10,000 of these faces reaches only AUC 0.45 on validation: StyleGAN faces at 256×256 do not leave the
   spectral peaks it looks for, so the shipped FFT weights stay the synthetic fit. 99.8% says the CNN has learned this
   dataset's StyleGAN fingerprint; it is not evidence it would catch a different generator.

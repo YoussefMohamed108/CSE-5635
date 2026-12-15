@@ -1,0 +1,9 @@
+38 classes | train 43471 val 5417 test 5417 | device cuda
+epoch 1/5  loss 0.313  val acc 0.9527
+epoch 2/5  loss 0.277  val acc 0.9557
+epoch 3/5  loss 0.381  val acc 0.9614
+epoch 4/5  loss 0.023  val acc 0.9653
+epoch 5/5  loss 0.446  val acc 0.9668
+MobileNetV2 test accuracy: 0.9694
+kNN baseline test accuracy: 0.5530 (on 1000 test images)
+wrote model, labels, kNN bank and results to projects\leaf_disease_classifier\models

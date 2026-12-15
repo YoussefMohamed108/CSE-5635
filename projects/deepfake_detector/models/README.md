@@ -9,3 +9,5 @@
 ONNX contract for `deepfake_cnn.onnx`: input `input` float32 `[N, 3, 224, 224]`, RGB, ImageNet mean/std;
 output `logits` float32 `[N, 2]` ordered `[real, fake]` (a single fake logit `[N, 1]` also works).
 Files over 100 MB cannot go on GitHub; use `--arch mobilenet_v3_small` (~6 MB) if size matters.
+
+**Training record** (data, network, hyper-parameters, results, how to reproduce): [docs/MODELS.md](../../../docs/MODELS.md#15-deepfake-face-frame-detector--efficientnet-b0).

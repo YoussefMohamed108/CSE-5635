@@ -1,0 +1,17 @@
+epoch 0 step 0/625 loss 0.7188
+epoch 0 step 200/625 loss 0.0334
+epoch 0 step 400/625 loss 0.0171
+epoch 0 step 600/625 loss 0.0286
+epoch 0: valid accuracy 0.9908  AUC 0.9996
+epoch 1 step 0/625 loss 0.0466
+epoch 1 step 200/625 loss 0.0021
+epoch 1 step 400/625 loss 0.3185
+epoch 1 step 600/625 loss 0.0171
+epoch 1: valid accuracy 0.9979  AUC 1.0000
+epoch 2 step 0/625 loss 0.0105
+epoch 2 step 200/625 loss 0.0164
+epoch 2 step 400/625 loss 0.0438
+epoch 2 step 600/625 loss 0.0007
+epoch 2: valid accuracy 0.9978  AUC 1.0000
+TEST accuracy 0.9976  AUC 1.0000   <- put this line in the README
+exported projects\deepfake_detector\models\deepfake_cnn.onnx (16.6 MB)

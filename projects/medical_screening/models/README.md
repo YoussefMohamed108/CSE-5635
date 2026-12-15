@@ -8,3 +8,5 @@
 
 The JSON files hold `{"classes": ["NORMAL", "PNEUMONIA"], "input_size": 224, "threshold": t}`.
 Until these exist, every variant uses the classical lung-opacity score and says "model not trained yet".
+
+**Training record** (data, network, hyper-parameters, results, how to reproduce): [docs/MODELS.md](../../../docs/MODELS.md#18-medical-image-screening--mobilenetv2-plain-and-class-weighted).

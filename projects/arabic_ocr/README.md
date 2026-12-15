@@ -9,9 +9,11 @@ pipeline with a small CNN trained on AHCD.
 ![demo](samples/demo.gif)
 
 ## Result
+_Full training record for the model (data, network, hyper-parameters, results): [docs/MODELS.md](../../docs/MODELS.md#14-arabic-handwritten-character-classifier--small-cnn)._
+
 **CNN 94.5% vs HOG + SVM 83.6% character accuracy on the 3,360-image AHCD test set** (13,440 training letters,
-15 epochs; AHCD has no separate validation split, so the per-epoch score is on the official test split and peaked at
-94.5%). Numbers in [`models/results.json`](models/results.json); confusion matrices in `models/confusion_cnn.png`
+15 epochs; AHCD has no separate validation split, so the script reports the last epoch instead of picking the best
+test epoch). Numbers in [`models/results.json`](models/results.json); confusion matrices in `models/confusion_cnn.png`
 and `confusion_hog_svm.png`. The website now uses the AHCD-trained SVM instead of the font bootstrap.
 
 What runs today, from a clean clone: the HOG + SVM bootstrap (trained on 2,688 augmented printed-font letters)

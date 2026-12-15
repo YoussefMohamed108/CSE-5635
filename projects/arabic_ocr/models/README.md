@@ -9,3 +9,5 @@
 
 Until these exist, `hog_svm` uses the font bootstrap in `samples/hog_svm_fonts.npz` and `cnn` says
 "model not trained yet" and shows the HOG + SVM answer.
+
+**Training record** (data, network, hyper-parameters, results, how to reproduce): [docs/MODELS.md](../../../docs/MODELS.md#14-arabic-handwritten-character-classifier--small-cnn).

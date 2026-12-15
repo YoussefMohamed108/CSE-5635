@@ -1,0 +1,2 @@
+train 10000 images, valid 2500 images
+validation accuracy 0.472  AUC 0.454  -> projects\deepfake_detector\models\fft_logreg.json

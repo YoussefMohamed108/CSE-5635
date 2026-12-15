@@ -10,6 +10,8 @@ Detects, counts and classifies vehicles at a junction from one fixed camera, and
 | ![detections](../../web/public/samples/vehicle-counter/detections.jpg) | ![mask](../../web/public/samples/vehicle-counter/mask.jpg) | ![speed](../../web/public/samples/vehicle-counter/speed.jpg) |
 
 ## Result
+_Full training record for the model (data, network, hyper-parameters, results): [docs/MODELS.md](../../docs/MODELS.md#16-cairo-junction-vehicle-counter--mobilenetv3-small)._
+
 - **Synthetic junction (bundled, ground truth known):** 5/5 vehicles found and classed correctly from 1, 2 or 3 stills;
   line crossings exact; mean speed 56.6 km/h vs 56.7 true (within 5%); a 100-frame clip counts each of the 4 crossing vehicles once.
 - **CNN crop classifier (MIO-TCD):** best validation accuracy **92.9%** on 2,097 held-out crops (5 merged classes,

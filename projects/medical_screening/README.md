@@ -11,6 +11,8 @@ where the model looked.
 ![demo](samples/demo.gif)
 
 ## Result
+_Full training record for the model (data, network, hyper-parameters, results): [docs/MODELS.md](../../docs/MODELS.md#18-medical-image-screening--mobilenetv2-plain-and-class-weighted)._
+
 **Recall 0.979 at precision 0.830 (class-weighted, threshold 0.595, accuracy 86.2%) vs recall 0.995 /
 precision 0.768 (plain CNN, accuracy 80.9%) on the 624-image test split.** Specificity rises from 0.50 to 0.67, so the
 weighted model sends a third fewer healthy patients for review while missing 8 of 390 pneumonia films instead of 2.

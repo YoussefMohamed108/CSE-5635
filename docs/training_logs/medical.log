@@ -1,0 +1,18 @@
+train 4695 (normal 1207, pneumonia 3488)  val 521  test 624
+0.9%1.8%2.8%3.7%4.6%5.5%6.5%7.4%8.3%9.2%10.1%11.1%12.0%12.9%13.8%14.8%15.7%16.6%17.5%18.4%19.4%20.3%21.2%22.1%23.1%24.0%24.9%25.8%26.7%27.7%28.6%29.5%30.4%31.4%32.3%33.2%34.1%35.0%36.0%36.9%37.8%38.7%39.7%40.6%41.5%42.4%43.3%44.3%45.2%46.1%47.0%48.0%48.9%49.8%50.7%51.6%52.6%53.5%54.4%55.3%56.3%57.2%58.1%59.0%59.9%60.9%61.8%62.7%63.6%64.6%65.5%66.4%67.3%68.2%69.2%70.1%71.0%71.9%72.9%73.8%74.7%75.6%76.5%77.5%78.4%79.3%80.2%81.2%82.1%83.0%83.9%84.8%85.8%86.7%87.6%88.5%89.5%90.4%91.3%92.2%93.1%94.1%95.0%95.9%96.8%97.8%98.7%99.6%100.0%
+plain epoch 1/6 loss 0.187
+plain epoch 2/6 loss 0.194
+plain epoch 3/6 loss 0.218
+plain epoch 4/6 loss 0.134
+plain epoch 5/6 loss 0.053
+plain epoch 6/6 loss 0.085
+cnn {'threshold': 0.5, 'tp': 388, 'fp': 117, 'tn': 117, 'fn': 2, 'accuracy': 0.8093, 'precision': 0.7683, 'recall': 0.9949, 'specificity': 0.5, 'f1': 0.867, 'auc': 0.9483}
+weighted epoch 1/6 loss 0.262
+weighted epoch 2/6 loss 0.202
+weighted epoch 3/6 loss 0.209
+weighted epoch 4/6 loss 0.151
+weighted epoch 5/6 loss 0.050
+weighted epoch 6/6 loss 0.091
+weighted {'threshold': 0.595, 'tp': 382, 'fp': 78, 'tn': 156, 'fn': 8, 'accuracy': 0.8622, 'precision': 0.8304, 'recall': 0.9795, 'specificity': 0.6667, 'f1': 0.8988, 'auc': 0.9519}
+classical {'threshold': 0.5, 'tp': 80, 'fp': 121, 'tn': 113, 'fn': 310, 'accuracy': 0.3093, 'precision': 0.398, 'recall': 0.2051, 'specificity': 0.4829, 'f1': 0.2707, 'auc': 0.2687}
+wrote models and results to projects\medical_screening\models
