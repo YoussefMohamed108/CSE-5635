@@ -390,7 +390,7 @@ Tier 3 · Advanced · [project folder](../projects/medical_screening) · [live d
 |-----|-----------|--------------|--------------------------|
 | `cnn` | CNN (baseline) | Plain cross-entropy, threshold 0.5 | Recall 0.995, precision 0.768, specificity 0.50, AUC 0.948 |
 | `weighted` | Class-weighted | Balanced loss + threshold tuned for ≥ 95% recall on validation | Recall 0.979, precision 0.830, specificity 0.67, AUC 0.952 (threshold 0.595) |
-| `occlusion` | Occlusion map | Same model, plus a sensitivity map of where it looks | _TODO: does the hot spot fall in the lungs on most test films?_ |
+| `occlusion` | Occlusion map | Same model, plus a sensitivity map of where it looks | Not measured quantitatively; on procedural X-rays the hottest cell lands on the drawn consolidation (see tests) |
 
 **Discussion.** The plain CNN looks good on accuracy, but much of that comes from the imbalance: it rarely says
 "normal", so specificity is low and many healthy patients would be recalled. The class-weighted model with a

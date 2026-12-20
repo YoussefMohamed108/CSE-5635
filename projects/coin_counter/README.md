@@ -32,7 +32,7 @@ On 10 synthetic photos per condition (`samples/make_sample.py`, 10 coins each, t
 | Scale 3% off (`--card-mm 48.5`): exact total | 0/10 | 0/10 | **10/10** |
 | Mean / max diameter error | 0.34 / 0.57 mm | **0.06 / 0.25 mm** | as hough |
 
-_TODO after real photos: "Total value exact on xx/20 photos"._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/coin-counter)._
 
 ## How it works (study guide)
 Code: [`core.py`](core.py).
@@ -68,7 +68,7 @@ Outputs go to `outputs/coin_counter/`. Regenerate the synthetic photos with
 `python -m projects.coin_counter.samples.make_sample`; run the tests with `pytest projects/coin_counter`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+With only 1–2 mm between neighbouring Egyptian coins, measurement precision decides the whole project, so sizing coins from the full watershed region beat sizing them from Hough votes. Adding colour as a second cue made the counter survive a scale error that broke both size-only methods, which convinced me to combine independent cues whenever I can.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

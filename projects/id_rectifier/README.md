@@ -14,7 +14,7 @@ outdoors) so that their text becomes readable by a person or by OCR.
 On the synthetic card (diagonal shadow at 30 % light, warm cast, glare): **ink F1 after a global Otsu threshold
 goes from 0.21 (raw) to 0.99 with retinex**; CLAHE and gray-world leave it at 0.21–0.23 because they cannot
 remove a shadow that covers only part of the card. Illumination spread 0.60 → 0.35 (CLAHE), 0.08 (retinex), 0.28 (gray-world).
-_TODO: Tesseract character accuracy before vs after on your own photos (`"ocr": true`, needs `pip install pytesseract` + Tesseract)._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/id-rectifier)._
 
 ## How it works (study guide)
 1. **Find the card** — reused from the Document Scanner project (`find_page_corners`): blur, `cv2.Canny`,
@@ -59,7 +59,7 @@ Regenerate the synthetic photo with `python -m projects.id_rectifier.samples.mak
 (the card is fictional sample data).
 
 ## What I learned
-_TODO: two-sentence reflection._
+Local problems such as a shadow over half the card cannot be fixed by global corrections, however well tuned. Retinex worked because it models the shadow as illumination and divides it out, which raised the ink F1 from 0.21 to 0.99.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

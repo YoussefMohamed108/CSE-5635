@@ -11,8 +11,8 @@ so notes and documents can be digitised with nothing but a phone.
 | ![detected](../../web/public/samples/document-scanner/detected.jpg) | ![scan](../../web/public/samples/document-scanner/scan.jpg) |
 
 ## Result
-_TODO after testing on real photos: e.g. "Corners auto-detected on 46/50 photos (92%)"._
 On the bundled synthetic sample the detected corners are within 12 px of ground truth (see tests).
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/document-scanner)._
 
 ## How it works
 1. Downscale to 1000 px, grayscale, Gaussian blur, **Canny** edges, dilate to close gaps.
@@ -43,7 +43,7 @@ python -m projects.document_scanner.main projects/document_scanner/samples/synth
 Outputs go to `outputs/document_scanner/`. Run the tests with `pytest projects/document_scanner`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Finding the page is the hard part; the perspective warp itself is a single call once the four corners are right. Having two corner finders (contours and Hough lines) taught me that the best method depends on what can go wrong in the photo, not on which is more accurate in the ideal case.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

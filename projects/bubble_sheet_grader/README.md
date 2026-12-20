@@ -17,7 +17,7 @@ Green ring = correct, red ring = wrong pick (thin green ring shows the right ans
 Per-bubble read accuracy **100%** (150/150 bubbles on each of 5 synthetic photos with strong perspective,
 a lamp gradient, blur and noise; see tests). Filled bubbles read ≥ 0.73 ink density, empty ones ≤ 0.06,
 so the 0.5 threshold has a wide margin.
-_TODO after real sheets: "Per-bubble read accuracy over N volunteer sheets: xx.x%"._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/bubble-sheet-grader)._
 
 ## How it works (study guide)
 Code: [`core.py`](core.py), layout: [`template.py`](template.py).
@@ -56,7 +56,7 @@ Outputs go to `outputs/bubble_sheet_grader/`. Regenerate the template and sample
 `python -m projects.bubble_sheet_grader.samples.make_sample`; run the tests with `pytest projects/bubble_sheet_grader`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Reading the bubbles was easy once the sheet was rectified; deciding what to do with a double or faint mark is the real design question. Flagging uncertain answers for a person instead of guessing costs a point of automation but makes the grader fair, which matters more for an exam.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

@@ -93,7 +93,7 @@ On your own GPU instead: `pip install -r projects/leaf_disease_classifier/requir
 `python -m projects.leaf_disease_classifier.train --data <PlantVillage>/color`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Transfer learning took the accuracy from 55.3% with hand-crafted colour and texture features to 96.9%, because the CNN learns shape cues such as spot borders and rings that my features could not express. PlantVillage's plain backgrounds make the number optimistic, so a field photo with soil behind the leaf is the real test.
 
 ## Built with
 Python · OpenCV · NumPy · PyTorch (training only) · ONNX Runtime — CSE381 Computer Vision, MSA University

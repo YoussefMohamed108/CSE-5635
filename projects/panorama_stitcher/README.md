@@ -15,7 +15,7 @@ Inlier matches between photos 1 and 2: ![matches](../../web/public/samples/panor
 On the bundled synthetic series (3 photos, 25° apart, 640×480, f = 600 px): RANSAC inlier ratio
 121/231 = 52.4% (pair 1–2) and 139/254 = 54.7% (pair 2–3). The planar panorama width is within 3% of
 the value geometry predicts, and the cylindrical variant recovers the focal length as 603.7 px (true 600).
-_TODO after real photos: inlier ratio per pair on your own campus series._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/panorama-stitcher)._
 
 The ratio is only ~55% because the synthetic buildings have rows of identical windows: many matches
 pass the ratio test but point at the *neighbouring* window, and RANSAC correctly rejects them.
@@ -55,7 +55,7 @@ Outputs go to `outputs/panorama_stitcher/`. Regenerate the synthetic series with
 `python -m projects.panorama_stitcher.samples.make_sample`; run the tests with `pytest projects/panorama_stitcher`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Feature matching produces many confident-looking wrong matches on repetitive facades, and RANSAC is what turns them into a usable homography. I also learned that the projection surface (planar vs cylindrical) and the blending method decide how the result looks far more than the matcher does.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

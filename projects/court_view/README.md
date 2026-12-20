@@ -20,7 +20,7 @@ On synthetic 1280×800 photos with known ground truth: court corners within **2.
 **3.4–4.9 px** (template) of the true corners; projected model lines sit a median **0–1 px** from the
 detected line edges. Players are placed within **0.22 m** of their true position for 46 of 50 players
 (the other 4 overlap a team-mate in the photo).
-_TODO after real photos: reprojection error of the court corners in px on your campus court._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/court-view)._
 
 ## How it works (study guide)
 Code: [`core.py`](core.py), court model: [`court_model.py`](court_model.py).
@@ -57,7 +57,7 @@ Outputs go to `outputs/court_view/`. Regenerate the synthetic photos with
 `python -m projects.court_view.samples.make_sample`; run the tests with `pytest projects/court_view`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+A homography from four court corners is enough to turn a side-on photo into a tactical map, but finding those corners reliably is hard when the hall is full of other straight lines. Segmenting the court colour first made line detection far more robust than tuning Hough parameters.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University
