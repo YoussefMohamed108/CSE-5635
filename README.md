@@ -32,7 +32,7 @@ compare them. Each project README has a **"Variations and how they differ"** sec
 Milestones: M1 Classical toolkit · M2 Camera & image pipeline · M3 Deep vision · M4 Motion & segmentation.
 
 Headline results are measured on synthetic inputs with known ground truth (each project's `samples/make_sample.py`),
-so every number is reproducible from a clean clone; each README also has a line for results on my own photos.
+so every number is reproducible from a clean clone; results on my own photos are still to be added.
 Tier 3 CNN rows are measured on each project's public dataset with the trained models in `projects/<folder>/models/`.
 
 ## How the variations are compared

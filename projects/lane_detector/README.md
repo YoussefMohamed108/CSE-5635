@@ -14,7 +14,7 @@ Every step is a standard OpenCV call with a reason you can state in one sentence
 On the bundled synthetic frames: both lanes found on day frames by all three variants, curve radius
 measured at 150 m against a true 146 m (3% error), and on dark frames night mode finds both lanes on
 5/5 seeds where the baseline finds 0/5.
-_TODO after real footage: "Frames with both lanes found: xx% day / yy% night" via `--video`._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/lane-detector)._
 
 ## How it works (study guide)
 Code: [`core.py`](core.py). Each step lists the OpenCV call and the intuition.
@@ -53,7 +53,7 @@ Outputs go to `outputs/lane_detector/`. Regenerate the synthetic frames with
 `python -m projects.lane_detector.samples.make_sample`; run the tests with `pytest projects/lane_detector`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+A straight-line Hough fit looks convincing on a straight road and quietly goes wrong on a bend, which is why the bird's-eye view and the polynomial fit matter. Night frames showed me that most of the work is in the thresholding step: once the lane pixels are separated cleanly, every later stage just works.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

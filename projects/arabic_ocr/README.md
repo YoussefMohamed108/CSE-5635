@@ -95,7 +95,7 @@ Photograph a letter on white paper, crop it roughly and pass it with `--variant 
 `samples/make_bank.py` rebuilds the font bootstrap (needs Pillow + scikit-learn from `requirements-train.txt`).
 
 ## What I learned
-_TODO: two-sentence reflection._
+HOG with an SVM is small and explainable but too coarse for Arabic letters that differ only by a dot or a small loop, and the CNN closed most of that gap (83.6% to 94.5%). For whole words, segmentation turned out to be the weak link rather than classification.
 
 ## Built with
 Python · OpenCV · NumPy · scikit-learn and PyTorch (training only) · ONNX Runtime — CSE381 Computer Vision, MSA University

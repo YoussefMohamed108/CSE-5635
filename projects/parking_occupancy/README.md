@@ -13,7 +13,7 @@ Reports which marked parking bays are occupied from one fixed camera, so a campu
 ## Result
 On the bundled synthetic frames (12 bays, 6 occupied): **12/12 bays correct for all three variations in sun**;
 with a building's hard shadow over the left half: edges **9/12**, MOG2 **10/12**, colour variance **12/12**.
-_TODO: replace with per-bay accuracy on real campus frames or PKLot._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/parking-occupancy)._
 
 ## How it works (study guide)
 The camera never moves, so the bays are drawn **once** and every frame is just "look inside each polygon".
@@ -60,7 +60,7 @@ Regenerate the synthetic frames with `python -m projects.parking_occupancy.sampl
 For a new camera, edit `samples/bays.json` (one polygon per bay, x and y divided by the frame width and height).
 
 ## What I learned
-_TODO: two-sentence reflection._
+Shadows are the main enemy of a classical occupancy detector, because they change exactly the edges and intensities the detector relies on. Dividing out the illumination before measuring colour variance was a small change that fixed the shadow case completely.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

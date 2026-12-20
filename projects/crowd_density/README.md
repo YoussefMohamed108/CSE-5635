@@ -82,7 +82,7 @@ Train the CNN with [`notebooks/kaggle_crowd_cnn.ipynb`](notebooks/kaggle_crowd_c
 [`models/`](models/README.md). Tests: `pytest projects/crowd_density`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Methods that win on clean synthetic data can fail completely on real photos: head-blob counting had the best synthetic MAE and the worst on ShanghaiTech. Regressing a density map with a CNN avoids detecting individual heads, which is why it handles dense, overlapping crowds.
 
 ## Built with
 Python · OpenCV · NumPy · ONNX Runtime · PyTorch (training only) — CSE381 Computer Vision, MSA University

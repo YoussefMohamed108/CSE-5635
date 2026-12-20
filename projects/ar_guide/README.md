@@ -15,7 +15,7 @@ On synthetic photos rendered with a known camera and pose: **ArUco distance erro
 reprojection error 0.19 px**; with no calibration (60° field-of-view guess) still within 1 %.
 Multi-marker: 3/3 markers, distances within 3 mm, mean reprojection 0.22 px. ORB label: 339 RANSAC inliers,
 distance 420.0 vs 420.5 mm, reprojection 0.96 px.
-_TODO: detection rate and reprojection error on your own photos of printed markers around campus._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/ar-guide)._
 
 ## How it works (study guide)
 0. **Camera intrinsics K** — focal length and principal point. Best: calibrate once with a printed chessboard
@@ -66,7 +66,7 @@ Outputs go to `outputs/ar_guide/`. Tests: `pytest projects/ar_guide`.
 Print markers with `python -m projects.ar_guide.samples.make_sample --print` (print the black square at 100 mm).
 
 ## What I learned
-_TODO: two-sentence reflection._
+Camera calibration and a PnP solve turn four detected corners into a full 3D pose, and ArUco's sub-pixel corners give the most accurate result. Using the exhibit label itself as a natural marker removes the printed markers, but it costs accuracy and only works on textured targets.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

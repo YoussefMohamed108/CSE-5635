@@ -16,7 +16,7 @@ _Full training record for the model (data, network, hyper-parameters, results): 
   line crossings exact; mean speed 56.6 km/h vs 56.7 true (within 5%); a 100-frame clip counts each of the 4 crossing vehicles once.
 - **CNN crop classifier (MIO-TCD):** best validation accuracy **92.9%** on 2,097 held-out crops (5 merged classes,
   up to 3,000 per class, 85/15 split, 12 epochs, MobileNetV3-Small, trained locally on an RTX 5070 Ti).
-- **Real footage:** _TODO: "count error x% vs my hand count on N Cairo clips"._
+- **Real footage:** not measured yet; try your own stills on the [live demo](https://cv237239.vercel.app/p/vehicle-counter).
 
 ## How it works (study guide)
 1. **Background picture** (`estimate_background`). A large `cv2.medianBlur` of a 1/4-size copy erases every vehicle
@@ -88,7 +88,7 @@ Train the CNN with [`notebooks/kaggle_vehicle_cnn.ipynb`](notebooks/kaggle_vehic
 [`models/`](models/README.md). Tests: `pytest projects/vehicle_counter`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Tracking and line crossing make counting reliable, but classifying vehicles by size alone fails in the Cairo cases that matter, such as microbuses and side-by-side motorbikes. The MIO-TCD CNN fixes most of that, but it has never seen a Cairo microbus or tuk-tuk, so fine-tuning on local footage is the obvious next step.
 
 ## Built with
 Python · OpenCV · NumPy · ONNX Runtime · PyTorch (training only) — CSE381 Computer Vision, MSA University

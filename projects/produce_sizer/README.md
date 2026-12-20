@@ -13,7 +13,7 @@ ruler, so a market stall or farm can grade produce by size without callipers.
 ## Result
 Synthetic orange of true size **72 × 64 mm**, photographed at an angle: measured **71.7 × 65.3 mm** (error ≤ 1.3 mm).
 On a colourful placemat Otsu is off by 15–39 mm, GrabCut stays within 1.5 mm on all 4 test scenes.
-_TODO: mean absolute error vs calliper on your own photos._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/produce-sizer)._
 
 ## How it works (study guide)
 1. **Find the ruler.** A bank/ID card is always 85.6 × 53.98 mm (ISO 7810 ID-1). In HSV it is the brightest thing
@@ -63,7 +63,7 @@ Outputs go to `outputs/produce_sizer/`. Tests: `pytest projects/produce_sizer`.
 Regenerate the synthetic photos with `python -m projects.produce_sizer.samples.make_sample`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Measuring in millimetres needs a reference object and a clean mask, and the mask is where Otsu breaks down as soon as the background is colourful. Seeding GrabCut from the Otsu mask's distance transform gave the accuracy of a smarter segmenter without asking the user to click anything.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

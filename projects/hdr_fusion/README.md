@@ -13,7 +13,7 @@ Merges an exposure bracket so that harsh desert sun and deep shadow both keep th
 Synthetic 3-shot bracket (1/16, 1/4, 1 relative shutter, 3 px hand shake): **clipped pixels 36.9 % in the middle
 exposure → 0.3 % with Debevec**, 12.0 % with Mertens (the sun's halo), 13.7 % single-shot.
 Exposure ratios estimated from the pixels alone: 0.249 / 1 / 4.07 (truth 0.25 / 1 / 4).
-_TODO: your own desert brackets, e.g. "23 % → 1.8 %"._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/hdr-fusion)._
 
 ## How it works (study guide)
 A desert scene spans ~10,000 : 1 between sky and shadowed wall; one 8-bit photo holds maybe 300 : 1. Each
@@ -63,7 +63,7 @@ Outputs go to `outputs/hdr_fusion/`. Tests: `pytest projects/hdr_fusion`.
 Regenerate the synthetic bracket with `python -m projects.hdr_fusion.samples.make_sample`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Debevec's method needs exposure times and a camera response but gives a physically meaningful radiance map, while Mertens skips the physics and still looks natural. Seeing the response calibration go wrong with only three shots showed me why the original paper used many exposures.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University

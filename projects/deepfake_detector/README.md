@@ -80,7 +80,7 @@ Train the CNN with [`notebooks/kaggle_deepfake_cnn.ipynb`](notebooks/kaggle_deep
 then drop `deepfake_cnn.onnx` into [`models/`](models/README.md). Tests: `pytest projects/deepfake_detector`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+A 99.8% test accuracy mostly shows that the CNN learned one dataset's StyleGAN fingerprint, not that it can catch any deepfake. The occlusion map was the most useful variation, because it shows whether a decision came from the face or from the background.
 
 ## Built with
 Python · OpenCV · NumPy · ONNX Runtime · PyTorch (training only) — CSE381 Computer Vision, MSA University

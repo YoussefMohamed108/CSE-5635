@@ -13,7 +13,7 @@ you watch black level, demosaicing, white balance and gamma rebuild it stage by 
 ## Result
 On the bundled test chart: **PSNR vs the original 18.1 dB (bilinear) → 22.5 dB (Malvar)**. In low light, night
 mode cuts the noise in a flat grey patch from **9.9 to 1.6** grey levels (std).
-_TODO: PSNR of your output vs the phone's own JPEG for a real RAW (.dng) shot._
+_Not yet measured on my own photos: every number above is reproducible from the synthetic samples, and you can try your own image on the [live demo](https://cv237239.vercel.app/p/isp-demo)._
 
 ## How it works (study guide)
 A sensor photosite only counts light; a colour filter array (**Bayer RGGB**: half green, a quarter each red and blue)
@@ -66,7 +66,7 @@ Outputs (one image per stage) go to `outputs/isp_demo/`. Tests: `pytest projects
 Regenerate the chart with `python -m projects.isp_demo.samples.make_sample`.
 
 ## What I learned
-_TODO: two-sentence reflection._
+Building each stage of the pipeline by hand showed me how much of a photo's look comes from processing rather than from the sensor. Demosaicing and denoising pull against each other, since edge-aware interpolation also preserves noise, and the order of the stages (denoise before gamma) matters.
 
 ## Built with
 Python · OpenCV · NumPy — CSE381 Computer Vision, MSA University
